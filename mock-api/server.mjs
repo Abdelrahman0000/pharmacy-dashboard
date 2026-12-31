@@ -66,6 +66,7 @@ const server=createServer(async(req,res)=>{
   if(!account.permissions.includes('MANAGE_DELIVERY')||!['BRANCH_MANAGER','MULTI_BRANCH_MANAGER','COMPANY_OWNER'].includes(account.role))return error(res,403,'Forbidden resource')
   let body
   try{body=await readJson(req)}catch{return error(res,400,'Invalid request body')}
+  if(!body||typeof body!=='object'||Array.isArray(body))return error(res,400,'Validation failed')
   if(Object.keys(body).some(key=>!['branchId','driverId','orderIds'].includes(key))||!Number.isInteger(body.branchId)||body.branchId<1||!Number.isInteger(body.driverId)||body.driverId<1||!Array.isArray(body.orderIds)||!body.orderIds.length||body.orderIds.length>10||body.orderIds.some(id=>!Number.isInteger(id)||id<1)||new Set(body.orderIds).size!==body.orderIds.length)return error(res,400,'Validation failed')
   if(!hasBranch(account,body.branchId))return error(res,403,'You are not allowed to access this branch')
   const driver=accounts.find(candidate=>userIdFor(candidate)===body.driverId)
@@ -125,6 +126,7 @@ const server=createServer(async(req,res)=>{
   if(action==='confirm'){
    let body
    try{body=await readJson(req)}catch{return error(res,400,'Invalid request body')}
+   if(!body||typeof body!=='object'||Array.isArray(body))return error(res,400,'Validation failed')
    if(Object.keys(body).some(key=>key!=='otp')||typeof body.otp!=='string'||!/^\\d{6}$/.test(body.otp))return error(res,400,'Validation failed')
    if(body.otp!=='123456')return error(res,401,'Invalid OTP')
    if(order.delivery.status!=='PICKED_UP'||order.status!=='OUT_FOR_DELIVERY')return error(res,409,'Delivery is not ready for confirmation')
@@ -136,6 +138,7 @@ const server=createServer(async(req,res)=>{
   if(action==='fail'){
    let body
    try{body=await readJson(req)}catch{return error(res,400,'Invalid request body')}
+   if(!body||typeof body!=='object'||Array.isArray(body))return error(res,400,'Validation failed')
    const reasons=['CUSTOMER_ABSENT','CUSTOMER_REFUSED','ADDRESS_UNREACHABLE','CONTACT_FAILED','OTHER']
    if(Object.keys(body).some(key=>!['reason','notes'].includes(key))||!reasons.includes(body.reason)||body.notes!==undefined&&(typeof body.notes!=='string'||body.notes.length>500))return error(res,400,'Validation failed')
    if(order.delivery.status!=='PICKED_UP'||order.status!=='OUT_FOR_DELIVERY')return error(res,409,'Only picked up deliveries can be marked as failed')
