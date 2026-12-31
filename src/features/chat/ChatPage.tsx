@@ -10,7 +10,7 @@ import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {Field} from '../../ui/Field/Field'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
 import {Select} from '../../ui/Select/Select'
-import {claimConversation,closeConversation,downloadStaffAttachment,getStaffConversation,getStaffConversations,getStaffMessages,markStaffRead,reopenConversation,sendStaffMessage,assignConversation,unassignConversation,uploadStaffAttachment} from './chat.api'
+import {claimConversation,closeConversation,getStaffConversation,getStaffConversations,getStaffMessages,markStaffRead,reopenConversation,sendStaffMessage,assignConversation,unassignConversation} from './chat.api'
 import styles from './ChatPage.module.css'
 
 const date=(value:string|null)=>value?new Intl.DateTimeFormat('ar-EG',{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—'
@@ -26,9 +26,7 @@ export function ChatPage(){
  const [statusFilter,setStatusFilter]=useState('OPEN')
  const [unreadOnly,setUnreadOnly]=useState(false)
  const [body,setBody]=useState('')
- const [file,setFile]=useState<File|null>(null)
  const [employeeId,setEmployeeId]=useState('')
- const [fileError,setFileError]=useState('')
  const canManage=session?.permissions.includes('MANAGE_CHATS')??false
  const isEmployee=session?.role.name==='EMPLOYEE'
  const conversations=useQuery({queryKey:['staff-chat-conversations',{assignedFilter,statusFilter,unreadOnly,branchId}],queryFn:()=>getStaffConversations({page:1,limit:50,status:statusFilter||undefined,assigned:assignedFilter,branchId:session?.branchScope==='ALL'?undefined:branchId,unreadOnly}),enabled:Boolean(session?.permissions.includes('VIEW_CHATS')),refetchInterval:10000,retry:false})
@@ -39,13 +37,7 @@ export function ChatPage(){
  const refresh=async()=>{await Promise.all([client.invalidateQueries({queryKey:['staff-chat-conversations']}),client.invalidateQueries({queryKey:['staff-chat-conversation',selectedId]}),client.invalidateQueries({queryKey:['staff-chat-messages',selectedId]})])}
  const actionMutation=useMutation({mutationFn:async(action:'claim'|'unassign'|'close'|'reopen')=>{if(!selectedId)throw new Error('اختر محادثة');if(action==='claim')return claimConversation(selectedId);if(action==='unassign')return unassignConversation(selectedId);if(action==='close')return closeConversation(selectedId);return reopenConversation(selectedId)},onSuccess:refresh})
  const assignMutation=useMutation({mutationFn:()=>{if(!selectedId||!employeeId)throw new Error('اختر الموظف');return assignConversation(selectedId,Number(employeeId))},onSuccess:async()=>{setEmployeeId('');await refresh()}})
- const sendMutation=useMutation({mutationFn:async()=>{
-  if(!selectedId)throw new Error('اختر محادثة')
-  if(!body.trim()&&!file)throw new Error('اكتب رسالة أو أرفق ملفًا')
-  let attachmentIds:number[]=[]
-  if(file){const uploaded=await uploadStaffAttachment(selectedId,file);attachmentIds=[uploaded.id]}
-  return sendStaffMessage(selectedId,{body:body.trim()||undefined,clientMessageId:crypto.randomUUID(),...(attachmentIds.length?{attachmentIds}:{})})
- },onSuccess:async()=>{setBody('');setFile(null);setFileError('');await refresh()}})
+ const sendMutation=useMutation({mutationFn:()=>{if(!selectedId)throw new Error('اختر محادثة');if(!body.trim())throw new Error('اكتب رسالتك أولًا');return sendStaffMessage(selectedId,{body:body.trim(),clientMessageId:crypto.randomUUID()})},onSuccess:async()=>{setBody('');await refresh()}})
  useEffect(()=>{const latest=messages.data?.messages.at(-1);if(selectedId&&latest)void markStaffRead(selectedId,latest.seq).then(()=>client.invalidateQueries({queryKey:['staff-chat-conversations']})).catch(()=>undefined)},[selectedId,messages.data?.messages])
  const list=conversations.data?.data??[]
  const selected=list.find(item=>item.id===selectedId)
@@ -55,8 +47,6 @@ export function ChatPage(){
  const canReply=!isEmployee||assignedToMe
  const canClaim=isEmployee&&current?.status==='OPEN'&&!current.assignedEmployee
  const employeeOptions=(employees.data??[]).filter(employee=>employee.isActive&&employee.role.name==='EMPLOYEE').map(employee=>({value:String(employee.id),label:employee.name}))
- async function downloadAttachment(id:number,name:string){try{const blob=await downloadStaffAttachment(id);const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url)}catch(error){setFileError(apiMessage(error,'تعذر تنزيل المرفق.'))}}
- function handleFile(event:ChangeEvent<HTMLInputElement>){const next=event.target.files?.[0]??null;if(next&&next.size>5*1024*1024){setFileError('الحد الأقصى لحجم الملف 5 ميجابايت.');setFile(null)}else{setFileError('');setFile(next)}event.target.value=''}
  function submitMessage(event:FormEvent<HTMLFormElement>){event.preventDefault();sendMutation.mutate()}
  const selectedBranchName=current?.branch.name??selected?.branch.name
  return <div className={styles.page}>
@@ -90,14 +80,13 @@ export function ChatPage(){
       {messages.isError?<ErrorState title="تعذر تحميل الرسائل" description={apiMessage(messages.error)} onRetry={()=>void messages.refetch()}/>:messages.isPending?<p className={styles.loading}>جارٍ تحميل الرسائل…</p>:messageRows.map(message=><article key={message.id} className={message.type==='SYSTEM'?styles.systemMessage:message.senderId===session?.user.id?styles.ownMessage:styles.otherMessage}>
        {message.type==='USER'?<strong>{message.sender?.name??'مستخدم'}</strong>:null}
        {message.body?<p>{message.body}</p>:null}
-       {message.attachments?.map(attachment=><button type="button" className={styles.attachment} key={attachment.id} onClick={()=>void downloadAttachment(attachment.id,attachment.originalName)}>{attachment.mimeType.startsWith('image/')?'صورة':'ملف'} · {attachment.originalName} · تنزيل</button>)}
        <time>{date(message.createdAt)}</time>
       </article>)}
      </div>
      {current.status==='OPEN'&&canReply?<form className={styles.composer} onSubmit={submitMessage}>
       <Field as="textarea" id="chat-message" label="رسالتك" value={body} onChange={(event:ChangeEvent<HTMLTextAreaElement>)=>setBody(event.target.value)} placeholder="اكتب ردك للعميل…" rows={3}/>
-      <div className={styles.composerFooter}><label className={styles.filePicker}>إرفاق PDF أو صورة<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={handleFile}/></label>{file?<span>{file.name}<button type="button" onClick={()=>setFile(null)}>×</button></span>:null}<Button type="submit" loading={sendMutation.isPending} disabled={sendMutation.isPending||(!body.trim()&&!file)}>إرسال الرسالة</Button></div>
-      {fileError?<p className={styles.error}>{fileError}</p>:null}{sendMutation.isError?<p className={styles.error} role="alert">{apiMessage(sendMutation.error)}</p>:null}{actionMutation.isError?<p className={styles.error}>{apiMessage(actionMutation.error)}</p>:null}{assignMutation.isError?<p className={styles.error}>{apiMessage(assignMutation.error)}</p>:null}
+      <div className={styles.composerFooter}><Button type="submit" loading={sendMutation.isPending} disabled={sendMutation.isPending||!body.trim()}>إرسال الرسالة</Button></div>
+      {sendMutation.isError?<p className={styles.error} role="alert">{apiMessage(sendMutation.error)}</p>:null}{actionMutation.isError?<p className={styles.error}>{apiMessage(actionMutation.error)}</p>:null}{assignMutation.isError?<p className={styles.error}>{apiMessage(assignMutation.error)}</p>:null}
      </form>:<p className={styles.closedNotice}>{current.status==='CLOSED'?'هذه المحادثة مغلقة.':'يجب استلام المحادثة أو إسنادها إليك قبل الرد.'}</p>}
     </>:<p className={styles.loading}>جارٍ تحميل المحادثة…</p>}
    </section>
