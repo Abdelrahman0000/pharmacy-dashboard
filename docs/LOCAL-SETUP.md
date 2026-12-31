@@ -8,7 +8,7 @@
 ## Install
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -54,11 +54,10 @@ curl http://localhost:5173/api/branches
 npm run check-tokens
 npm run typecheck
 npm run lint
-npm test
 npm run build
 ```
 
-To use a local backend instead of the mock, set `VITE_DEV_API_TARGET` in `.env` to its local origin. Never point development, tests, or CI at the production backend for write operations.
+To use a local backend instead of the mock, set `VITE_DEV_API_TARGET` in `.env` to its local origin. Never point development or CI at the production backend for write operations.
 
 ## Playbook
 
