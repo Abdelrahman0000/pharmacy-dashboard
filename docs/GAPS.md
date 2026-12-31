@@ -3,8 +3,8 @@
 ## P1
 
 - Browser verification and screenshots at 390/820/1440 have not yet been captured; manual owner review remains required.
-- Contrast ratios have not yet been measured with an external accessibility tool; do not mark the contrast acceptance item verified until measured.
-- Keyboard and screen-reader behavior require manual owner review.
+- All eight status text/background pairs and the key body/action pairs were calculated in `docs/ACCESSIBILITY-REVIEW.md` and meet WCAG AA normal-text contrast. The focus token was darkened to exceed the 3:1 non-text contrast target on white and paper. This is a token calculation, not an axe scan.
+- axe scan, keyboard-only traversal, RTL arrow-key behavior, focus trapping/return, screen-reader announcements, and 390/820/1440 screenshots remain unverified because no browser session is connected.
 
 ## P2
 
@@ -21,7 +21,7 @@
 - Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen now explains this backend limitation.
 - Driver actions require the signed-in user to be the assigned DELIVERY_AGENT and to have an active on-duty branch assignment. Other staff can view trip and delivery status but cannot execute driver actions.
 - A trip with failed deliveries cannot be completed until the return-inspection workflow is completed by authorized staff. This dependency is handled by the backend; P4 does not add return inspection.
-- BE-3 (core DELIVERY_AGENT and BRANCH_MANAGER job-title seed) remains open in backend PR #32. It must be merged and the seed run in the target database before driver assignment works in a newly initialized environment. No production seed was run.
+- BE-3 was merged into `pharmacy-backend` main in PR #32 (commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`). The seed has not been run against a live database; no production seed was run.
 - Production deployment of the backend dependencies and live delivery actions have not been verified. No production login or write was performed.
 - Browser runtime, keyboard-only review, contrast measurement, and screenshots at 390/820/1440 remain unverified owner evidence.
 ## P5
