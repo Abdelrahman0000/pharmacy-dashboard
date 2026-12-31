@@ -28,4 +28,4 @@ In `src/delivery/delivery.service.ts`, both `receiveReturn` and `inspectReturn` 
 
 ### Status
 
-Proposal only. No backend code or production data has been changed. Requires explicit owner approval as `Approved BE-4`.
+Resolved. Implemented and merged in `pharmacy-backend` PR #34 (`f01c75a88d0d2c4384d88af059c70f3bf1989750`). Build, lint, unit, integration, and E2E CI jobs all passed. No production database changes were made.
