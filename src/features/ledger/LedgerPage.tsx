@@ -56,7 +56,7 @@ export function LedgerPage(){
   <section className={styles.filters} aria-label="فلاتر سجل الحركة">
    <label className={styles.filterField}><span>الفرع</span><select value={branchValue} onChange={event=>updateFilter('branchId',event.target.value)}><option value="active">الفرع الحالي</option>{session?.branchScope==='ALL'?<option value="all">كل الفروع</option>:null}{branches.map(branch=><option key={branch.id} value={String(branch.id)}>{branch.name}</option>)}</select></label>
    <Select label="الدفعة" value={batchValue} onChange={value=>updateFilter('batchId',value)} placeholder="كل الدفعات" options={batchOptions}/>
-   <Select label="نوع الحركة" value={type} onChange={value=>updateFilter('type',value)} placeholder="كل الأنواع" options={movementTypes.map(value=>({value,label:typeLabels[value]}))}/>
+   <Select label="نوع الحركة" value={type} onChange={value=>updateFilter('type',value)} placeholder="كل الأنواع" options={movementTypes.map(value=>({value,label:typeLabels[value]??value}))}/>
    <label className={styles.filterField}><span>من تاريخ</span><input aria-label="من تاريخ" type="date" value={startDate} onChange={event=>updateFilter('startDate',event.target.value)}/></label>
    <label className={styles.filterField}><span>إلى تاريخ</span><input aria-label="إلى تاريخ" type="date" value={endDate} onChange={event=>updateFilter('endDate',event.target.value)}/></label>
    <Button variant="secondary" onClick={()=>void movements.refetch()}>تحديث</Button>

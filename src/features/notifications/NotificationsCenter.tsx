@@ -46,14 +46,14 @@ export function NotificationsCenter(){
   <button type="button" className={styles.bell} aria-label={unread?'الإشعارات، '+unread+' غير مقروء':'الإشعارات'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);setPage(1)}}><Bell size={18}/>{unread>0?<span className={styles.count}>{unread>99?'99+':unread}</span>:null}</button>
   <Dialog open={open} onOpenChange={setOpen} title="الإشعارات">
    <section className={styles.panel}>
-    <div className={styles.panelHeader}><span>{unread.toLocaleString('ar-EG')} غير مقروء</span><Button variant="secondary" size="sm" disabled={!unread||markAll.isPending} loading={markAll.isPending} onClick={()=>markAll.mutate()}> <CheckCheck size={15}/> تعليم الكل كمقروء</Button></div>
+    <div className={styles.panelHeader}><span>{unread.toLocaleString('ar-EG')} غير مقروء</span><Button variant="secondary" disabled={!unread||markAll.isPending} loading={markAll.isPending} onClick={()=>markAll.mutate()}> <CheckCheck size={15}/> تعليم الكل كمقروء</Button></div>
     {markAll.isError?<p className={styles.error} role="alert">{apiMessage(markAll.error,'تعذر تعليم الإشعارات كمقروءة.')}</p>:null}
     {list.isError?<ErrorState title="تعذر تحميل الإشعارات" description={apiMessage(list.error,'تعذر الاتصال بالخادم.')} onRetry={()=>void list.refetch()}/>:<>
      <div className={styles.items}>
       {(list.data?.data??[]).map(item=>{const message=messageFor(item);return <article key={item.id} className={item.isRead?styles.read:styles.unread}>
        <div className={styles.itemTop}><strong>{message.title}</strong><time>{formatDate(item.createdAt)}</time></div>
        <p>{message.body}</p>
-       {canOpenOrder(item)?<div className={styles.itemActions}><Link to={'/orders/'+item.orderId} onClick={()=>{if(!item.isRead)markOne.mutate(item.id);setOpen(false)}}>فتح الطلب <ChevronLeft size={14}/></Link>{!item.isRead?<Button variant="ghost" size="sm" disabled={markOne.isPending} onClick={()=>markOne.mutate(item.id)}>تعليم كمقروء</Button>:null}</div>:!item.isRead?<div className={styles.itemActions}><Button variant="ghost" size="sm" disabled={markOne.isPending} onClick={()=>markOne.mutate(item.id)}>تعليم كمقروء</Button></div>:null}
+       {canOpenOrder(item)?<div className={styles.itemActions}><Link to={'/orders/'+item.orderId} onClick={()=>{if(!item.isRead)markOne.mutate(item.id);setOpen(false)}}>فتح الطلب <ChevronLeft size={14}/></Link>{!item.isRead?<Button variant="ghost" disabled={markOne.isPending} onClick={()=>markOne.mutate(item.id)}>تعليم كمقروء</Button>:null}</div>:!item.isRead?<div className={styles.itemActions}><Button variant="ghost" disabled={markOne.isPending} onClick={()=>markOne.mutate(item.id)}>تعليم كمقروء</Button></div>:null}
       </article>})}
       {!list.isPending&&list.data?.data.length===0?<p className={styles.empty}>لا توجد إشعارات حتى الآن.</p>:null}
       {list.isPending?<p className={styles.empty}>جارٍ تحميل الإشعارات…</p>:null}
