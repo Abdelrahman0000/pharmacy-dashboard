@@ -88,3 +88,34 @@
 - A driver must satisfy the eligible-driver rule at transaction time.
 - Conflicts return 409; invalid payloads return 400.
 - The development mock uses fictional drivers and orders only and mirrors the eligibility and assignment state transitions.
+
+
+## Delivery returns
+
+### GET /orders?status=RETURNING
+
+- Permission: `VIEW_ORDERS`.
+- Uses the existing paginated `{ data, meta }` order-list response and branch-scope rules.
+- The list item does not include delivery failure details; the dashboard loads `GET /orders/:id` for each visible return to read the delivery failure reason, notes, failed timestamp, assigned driver, and item allocations.
+
+### GET /orders/:id — return detail fields
+
+- The existing order detail response includes `delivery.failureReason`, `delivery.failureNotes`, `delivery.failedAt`, `delivery.trip.driver`, and item `allocations`.
+- Each allocation includes its `id`, `quantity`, `status`, `damagedQuantity`, and related inventory/batch data.
+
+### PATCH /delivery/orders/:orderId/receive-return
+
+- Permission: `PROCESS_DELIVERY_RETURNS`.
+- No request body.
+- Requires a failed delivery and a returning order/trip. COMPANY_OWNER may process across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
+- The assigned driver cannot receive their own returned delivery.
+- Success returns `{ message, delivery, orderId }`.
+
+### PATCH /delivery/orders/:orderId/inspect-return
+
+- Permission: `PROCESS_DELIVERY_RETURNS`.
+- Request: `{ items: [{ allocationId: number, damagedQuantity: number, notes?: string }] }`.
+- Every allocation must be included exactly once; `damagedQuantity` must be between zero and the allocation quantity; notes are limited to 500 characters.
+- Success records inspection, releases allocations, removes damaged quantities from inventory, records damaged stock movements, and changes the order to `CANCELLED`.
+- The backend performs the final validation and transaction; the UI must not assume success.
+- COMPANY_OWNER may inspect across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
