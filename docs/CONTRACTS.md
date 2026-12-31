@@ -119,3 +119,49 @@
 - Success records inspection, releases allocations, removes damaged quantities from inventory, records damaged stock movements, and changes the order to `CANCELLED`.
 - The backend performs the final validation and transaction; the UI must not assume success.
 - COMPANY_OWNER may inspect across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
+
+
+## Delivery driver workflow
+
+### PATCH /delivery/trips/:id/start
+
+- Authentication: Bearer token; the actor must be the assigned active DELIVERY_AGENT and on duty at the trip branch.
+- No request body.
+- Only the assigned driver's PLANNED trip can start. The backend moves the trip to IN_PROGRESS, picks up its stops, and sends six-digit OTP messages.
+- The response includes the updated trip and OTP email failure information. The dashboard validates the response before updating the order detail.
+
+### PATCH /delivery/orders/:orderId/confirm
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- Request: { "otp": string } where otp contains exactly six digits.
+- Success: { invalidOtp: false, message, orderId, saleId, invoiceNumber, deliveredAt }.
+- Invalid OTP returns HTTP 401 with message "Invalid OTP". This is not an expired login session and must not clear the stored token.
+
+### PATCH /delivery/orders/:orderId/fail
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- Request: { reason: "CUSTOMER_ABSENT" | "CUSTOMER_REFUSED" | "ADDRESS_UNREACHABLE" | "CONTACT_FAILED" | "OTHER", notes?: string }.
+- Notes are limited to 500 characters. A failed delivery enters the return workflow and requires authorized branch return processing.
+
+### PATCH /delivery/orders/:orderId/resend-otp
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- No request body.
+- A resend is limited by the backend 60-second cooldown; HTTP 429 includes the remaining wait.
+
+### PATCH /delivery/orders/:orderId/collect-cash
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- No request body. Only a delivered cash-on-delivery order with pending payment can be collected.
+- Success: { message, amount: Decimal string, collectedAt, orderId, paymentStatus: "COLLECTED" }.
+
+### PATCH /delivery/trips/:id/return
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- No request body. Only an IN_PROGRESS trip whose stops have all been delivered or failed can return to the branch.
+- The backend is authoritative for stop-state validation.
+
+### PATCH /delivery/trips/:id/complete
+
+- Authentication: Bearer token; assigned active DELIVERY_AGENT only.
+- No request body. Only a RETURNING trip can be completed; delivered cash-on-delivery orders must have their payment collected, and failed deliveries must pass return inspection first.

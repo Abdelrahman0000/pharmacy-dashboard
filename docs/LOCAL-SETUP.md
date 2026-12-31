@@ -50,3 +50,5 @@ To use a local backend instead of the mock, set `VITE_DEV_API_TARGET` in `.env` 
 ## Playbook
 
 Follow the approved Pharmora Dashboard Execution Playbook. P1 adds the reusable design system only; no business screens or feature routes belong in this phase.
+
+P4 delivery mock accounts: `manager@pharmora.local` for dispatch and trip assignment; `driver@pharmora.local` for assigned-driver actions. The mock OTP is `123456`. These accounts and records are fictional and local only.
