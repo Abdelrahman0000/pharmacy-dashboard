@@ -1,5 +1,11 @@
 # Gaps and Constraints
 
+## P1
+
+- Browser verification and screenshots at 390/820/1440 have not yet been captured; manual owner review remains required.
+- Contrast ratios have not yet been measured with an external accessibility tool; do not mark the contrast acceptance item verified until measured.
+- Automated accessibility suites are intentionally not present by owner decision. Keyboard and screen-reader behavior require manual owner review.
+
 ## P0
 
 - No production API contract is consumed yet.
