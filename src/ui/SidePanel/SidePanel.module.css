@@ -1,0 +1,4 @@
+.panel { display: grid; align-content: start; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
+.panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel h2 { font-size: 16px; }
+.panel button { border: 0; background: transparent; color: var(--ink-700); }
