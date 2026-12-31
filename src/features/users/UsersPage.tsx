@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react'
+import {useMemo,useState,type ChangeEvent} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useAuth} from '../auth/useAuth'
@@ -32,7 +32,7 @@ export function UsersPage(){
  ]
  return <>
   <PageHeader title="المستخدمون" description="عرض حسابات المستخدمين ضمن نطاق الفروع المسموح به حسب صلاحيات الحساب."/>
-  <div className={styles.toolbar}><Field id="users-search" label="بحث بالاسم أو البريد أو الهاتف أو رقم الحساب" value={search} onChange={(event)=>setSearch(event.target.value)}/><span>{rows.length.toLocaleString('ar-EG')} مستخدم</span></div>
+  <div className={styles.toolbar}><Field id="users-search" label="بحث بالاسم أو البريد أو الهاتف أو رقم الحساب" value={search} onChange={(event:ChangeEvent<HTMLInputElement>)=>setSearch(event.target.value)}/><span>{rows.length.toLocaleString('ar-EG')} مستخدم</span></div>
   {users.isError?<ErrorState title="تعذر تحميل المستخدمين" description={apiMessage(users.error)} onRetry={()=>void users.refetch()}/>:<DataTable columns={columns} rows={rows} rowKey={row=>String(row.id)} loading={users.isPending} empty={<EmptyState title="لا يوجد مستخدمون" description="لا توجد حسابات ضمن نطاق الفروع المسموح به."/>}/>}
   <Dialog open={Boolean(selectedId)} onOpenChange={open=>{if(!open)setSelectedId(undefined)}} title="تفاصيل المستخدم">
    {details.isError?<ErrorState title="تعذر تحميل التفاصيل" description={apiMessage(details.error)} onRetry={()=>void details.refetch()}/>:details.isPending?<p>جارٍ تحميل التفاصيل…</p>:details.data?<dl className={styles.details}><div><dt>رقم الحساب</dt><dd>{details.data.id}</dd></div><div><dt>الاسم</dt><dd>{details.data.name}</dd></div><div><dt>البريد الإلكتروني</dt><dd>{details.data.email}</dd></div><div><dt>الهاتف</dt><dd>{details.data.phone??'—'}</dd></div><div><dt>الحالة</dt><dd>{details.data.isActive?'نشط':'متوقف'}</dd></div><div><dt>تأكيد الهاتف</dt><dd>{details.data.isPhoneVerified?'مؤكد':'غير مؤكد'}</dd></div></dl>:null}
