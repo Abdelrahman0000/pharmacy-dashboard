@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {useQueries,useQuery} from '@tanstack/react-query'
+import {useMutation,useQueries,useQuery,useQueryClient} from '@tanstack/react-query'
 import {useSearchParams} from 'react-router-dom'
 import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
@@ -11,7 +11,7 @@ import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
 import {Pagination} from '../../ui/Pagination/Pagination'
 import {StatusPill} from '../../ui/StatusPill/StatusPill'
-import {getOrder,getOrders} from '../orders/orders.api'
+import {getOrder,getOrders,inspectReturn,receiveReturn} from '../orders/orders.api'
 import type {OrderDetail,OrderListItem} from '../orders/orders.schema'
 import {formatDate} from '../orders/order-format'
 import styles from './ReturnsPage.module.css'
@@ -23,6 +23,10 @@ export function ReturnsPage(){
  const {branchId}=useBranch()
  const {session}=useAuth()
  const [selectedId,setSelectedId]=useState<number|null>(null)
+ const [damaged,setDamaged]=useState<Record<number,string>>({})
+ const client=useQueryClient()
+ const receiveMutation=useMutation({mutationFn:()=>selected?receiveReturn(selected.id):Promise.reject(new Error('No return selected')),onSuccess:async()=>{await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',selected?.id]})])}})
+ const inspectMutation=useMutation({mutationFn:()=>{if(!selected?.detail)throw new Error('Return details are unavailable');const items=selected.detail.items.flatMap(item=>item.allocations.map(allocation=>({allocationId:allocation.id,damagedQuantity:Number(damaged[allocation.id]??allocation.damagedQuantity??0)})));return inspectReturn(selected.id,items)},onSuccess:async()=>{await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',selected?.id]})])}})
  const rawPage=Number(params.get('page')||1)
  const page=Number.isInteger(rawPage)&&rawPage>0?rawPage:1
  const list=useQuery({queryKey:['returns',{page,branchId}],queryFn:()=>getOrders({page,limit:20,status:'RETURNING',branchId}),retry:false})
@@ -58,7 +62,17 @@ export function ReturnsPage(){
      </div>
      <h3>الأصناف والتخصيصات المخزنية</h3>
      <div className={styles.allocations}>{selected.detail.items.map(item=><div className={styles.allocation} key={item.id}><strong>{item.productNameSnapshot}</strong><span>الكمية: {item.quantity}</span>{item.allocations.map(allocation=><small key={allocation.id}>دفعة {allocation.inventory.batch.batchNumber} · كمية مخصصة {allocation.quantity} · تالف مسجل {allocation.damagedQuantity}</small>)}</div>)}</div>
-     {canProcess?<div className={styles.blocked} role="status"><strong>إجراءات الاستلام والفحص متوقفة مؤقتًا</strong><p>صلاحية المالك موجودة، لكن الخادم يشترط تكليف مناوبة على الفرع حتى للمالك. يلزم اعتماد BE-4 قبل تفعيل الإجراء حتى لا يظهر زر يفشل عند التنفيذ.</p></div>:<div className={styles.readOnly} role="note">العرض للقراءة فقط. استلام المرتجع وفحصه يحتاج صلاحية المالك (PROCESS_DELIVERY_RETURNS).</div>}
+     {canProcess?<div className={styles.actions}>
+      {selected.detail.delivery?.status==='FAILED'?<Button disabled={receiveMutation.isPending} onClick={()=>receiveMutation.mutate()}>{receiveMutation.isPending?'جارٍ تأكيد الاستلام…':'تأكيد استلام المرتجع'}</Button>:null}
+      {selected.detail.delivery?.status==='RETURNED'?<>
+       <div className={styles.inspection}><strong>فحص الأصناف المرتجعة</strong><p>حدد الكمية التالفة لكل تخصيص. الكمية المتبقية ستعود للمخزون.</p>
+        {selected.detail.items.flatMap(item=>item.allocations.map(allocation=><label className={styles.inspectionRow} key={allocation.id}><span>{item.productNameSnapshot} · دفعة {allocation.inventory.batch.batchNumber} · الكمية {allocation.quantity}</span><input aria-label={'الكمية التالفة '+item.productNameSnapshot} type="number" min="0" max={allocation.quantity} step="1" value={damaged[allocation.id]??String(allocation.damagedQuantity)} onChange={event=>setDamaged(current=>({...current,[allocation.id]:event.target.value}))}/></label>))}
+        <Button disabled={inspectMutation.isPending} onClick={()=>inspectMutation.mutate()}>{inspectMutation.isPending?'جارٍ حفظ الفحص…':'حفظ الفحص وإنهاء المرتجع'}</Button>
+       </div>
+      </>:null}
+      {receiveMutation.isError?<p className={styles.error} role="alert">{apiMessage(receiveMutation.error,'تعذر استلام المرتجع.')}</p>:null}
+      {inspectMutation.isError?<p className={styles.error} role="alert">{apiMessage(inspectMutation.error,'تعذر حفظ فحص المرتجع.')}</p>:null}
+     </div>:<div className={styles.readOnly} role="note">العرض للقراءة فقط. استلام المرتجع وفحصه يحتاج صلاحية PROCESS_DELIVERY_RETURNS.</div>}
     </>:<p role="status">جارٍ تحميل تفاصيل المرتجع…</p>}
    </section>:null}
   </>}
