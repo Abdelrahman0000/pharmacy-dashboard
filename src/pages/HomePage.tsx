@@ -7,7 +7,6 @@ import {getOrders} from '../features/orders/orders.api'
 import {getStockRequests} from '../features/stock-requests/stock-requests.api'
 import {getUnreadNotificationCount} from '../features/notifications/notifications.api'
 import {PageHeader} from '../ui/PageHeader/PageHeader'
-import {ErrorState} from '../ui/ErrorState/ErrorState'
 import styles from './HomePage.module.css'
 
 type QueueProps={title:string;description:string;count:number|undefined;to:string;loading:boolean;error:unknown;retry:()=>void}
