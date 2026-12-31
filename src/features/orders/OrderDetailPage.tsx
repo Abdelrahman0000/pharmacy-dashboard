@@ -6,12 +6,18 @@ import {useAuth} from '../auth/useAuth'
 import {Button} from '../../ui/Button/Button'
 import {ConfirmDialog} from '../../ui/ConfirmDialog/ConfirmDialog'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
+import {Field} from '../../ui/Field/Field'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
 import {StageRail} from '../../ui/StageRail/StageRail'
 import {StatusPill} from '../../ui/StatusPill/StatusPill'
+import {completeTrip,collectDeliveryCash,confirmDelivery,failDelivery,resendDeliveryOtp,returnTrip,startTrip} from '../dispatch/delivery.api'
+import {deliveryFailureReasons,type DeliveryFailureReason} from '../dispatch/delivery.schema'
 import {getOrder,markOrderReady,startPreparation} from './orders.api'
 import {formatDate,formatMoney,serviceLabel} from './order-format'
 import styles from './OrderDetailPage.module.css'
+type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'
+type DriverFormAction='confirm'|'fail'
+const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
 export function OrderDetailPage(){
  const {id}=useParams()
@@ -20,11 +26,29 @@ export function OrderDetailPage(){
  const client=useQueryClient()
  const {session}=useAuth()
  const [confirm,setConfirm]=useState<'prepare'|'ready'|null>(null)
+ const [driverAction,setDriverAction]=useState<DriverAction|null>(null)
+ const [otp,setOtp]=useState('')
+ const [failureReason,setFailureReason]=useState<DeliveryFailureReason>('CUSTOMER_ABSENT')
+ const [failureNotes,setFailureNotes]=useState('')
  const query=useQuery({queryKey:['orders','detail',orderId],queryFn:()=>getOrder(orderId),enabled:Number.isInteger(orderId)&&orderId>0,retry:false})
  const mutation=useMutation({
   mutationFn:()=>confirm==='prepare'?startPreparation(orderId):confirm==='ready'?markOrderReady(orderId):Promise.reject(new Error('No order action selected')),
   onSuccess:async()=>{setConfirm(null);await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])},
   onError:()=>setConfirm(null)
+ })
+ const driverMutation=useMutation({
+  mutationFn:(action:DriverAction)=>{
+   const tripId=query.data?.delivery?.trip?.id
+   if(!query.data?.delivery?.trip||!tripId)throw new Error('لا توجد رحلة مرتبطة بهذا الطلب')
+   if(action==='start')return startTrip(tripId)
+   if(action==='return')return returnTrip(tripId)
+   if(action==='complete')return completeTrip(tripId)
+   if(action==='collect')return collectDeliveryCash(orderId)
+   if(action==='confirm')return confirmDelivery(orderId,otp)
+   if(action==='fail')return failDelivery(orderId,failureReason,failureNotes.trim()||undefined)
+   return resendDeliveryOtp(orderId)
+  },
+  onSuccess:async()=>{setDriverAction(null);setOtp('');setFailureNotes('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])}
  })
  if(!Number.isInteger(orderId)||orderId<1)return <ErrorState title="رقم طلب غير صالح" description="رابط الطلب لا يحتوي على رقم صحيح." onRetry={()=>navigate('/orders')}/>
  if(query.isError){
@@ -35,6 +59,11 @@ export function OrderDetailPage(){
  const canManage=session?.permissions.includes('MANAGE_ORDERS')??false
  const canPrepare=canManage&&order?.status==='PENDING'
  const canReady=canManage&&order?.status==='PREPARING'
+ const trip=order?.delivery?.trip
+ const delivery=order?.delivery
+ const isAssignedDriver=Boolean(session?.jobTitle?.name==='DELIVERY_AGENT'&&trip?.driver.id===session.user.id&&session.branches.some(branch=>branch.id===order?.branch.id&&branch.isOnDuty))
+ const showDriverConfirm=driverAction==='start'||driverAction==='return'||driverAction==='complete'||driverAction==='collect'
+ const driverConfirmCopy:Record<'start'|'return'|'complete'|'collect',{title:string;description:string;label:string}>={start:{title:'بدء الرحلة؟',description:'سيتم بدء الرحلة ونقل طلباتها إلى خارج للتوصيل، وإرسال رموز التأكيد للعملاء عبر البريد الإلكتروني.',label:'بدء الرحلة'},return:{title:'العودة إلى الفرع؟',description:'لن تقبل العملية إلا بعد إنهاء أو فشل جميع طلبات الرحلة.',label:'تأكيد العودة'},complete:{title:'إنهاء الرحلة؟',description:'سيتم إغلاق الرحلة بعد استيفاء متطلبات إنهائها.',label:'إنهاء الرحلة'},collect:{title:'تأكيد تحصيل النقد؟',description:'سيتم تسجيل مبلغ الطلب كمحصّل. تأكد من استلام المبلغ من العميل.',label:'تأكيد التحصيل'}}
  return <>
   <PageHeader title={order?'الطلب '+order.orderNumber:'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>
   {query.isPending?<div role="status" aria-busy="true">جارٍ تحميل تفاصيل الطلب…</div>:null}
@@ -78,11 +107,26 @@ export function OrderDetailPage(){
    </section>
    <section className={styles.panel}>
     <h2>التوصيل</h2>
-    {order.delivery?<div className={styles.grid}>
-     <div className={styles.item}><span>حالة التوصيل</span><strong>{order.delivery.status}</strong></div>
-     <div className={styles.item}><span>مندوب التوصيل</span><strong>{order.delivery.trip?.driver.name??'لم يتم تعيين مندوب'}</strong></div>
-     <div className={styles.item}><span>حالة الرحلة</span><strong>{order.delivery.trip?.status??'لم تبدأ'}</strong></div>
+    {delivery?<div className={styles.grid}>
+     <div className={styles.item}><span>حالة التوصيل</span><strong>{delivery.status}</strong></div>
+     <div className={styles.item}><span>مندوب التوصيل</span><strong>{trip?.driver.name??'لم يتم تعيين مندوب'}</strong></div>
+     <div className={styles.item}><span>حالة الرحلة</span><strong>{trip?.status??'لم تبدأ'}</strong></div>
     </div>:<p>لم يتم إنشاء سجل توصيل لهذا الطلب بعد.</p>}
+    {isAssignedDriver&&delivery&&trip?<div className={styles.driverPanel}>
+     <h3>إجراءات مندوب التوصيل</h3>
+     {trip.status==='PLANNED'?<Button onClick={()=>setDriverAction('start')}>بدء الرحلة</Button>:null}
+     {trip.status==='IN_PROGRESS'&&delivery.status==='PICKED_UP'?<div className={styles.driverForms}>
+      <form onSubmit={event=>{event.preventDefault();driverMutation.mutate('confirm')}}><Field id="delivery-otp" label="رمز تأكيد التسليم" value={otp} onChange={event=>setOtp(event.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required help="أدخل الرمز الذي وصل إلى العميل عبر البريد الإلكتروني."/><Button disabled={driverMutation.isPending||otp.length!==6}>تأكيد التسليم</Button></form>
+      <form onSubmit={event=>{event.preventDefault();driverMutation.mutate('fail')}}><label className={styles.formLabel} htmlFor="delivery-failure-reason">سبب تعذر التسليم</label><select id="delivery-failure-reason" value={failureReason} onChange={event=>setFailureReason(event.target.value as DeliveryFailureReason)}>{deliveryFailureReasons.map(reason=><option key={reason} value={reason}>{failureLabels[reason]}</option>)}</select><Field as="textarea" id="delivery-failure-notes" label="ملاحظات إضافية" value={failureNotes} onChange={event=>setFailureNotes(event.target.value)} maxLength={500}/><Button variant="danger" disabled={driverMutation.isPending}>تسجيل فشل التسليم</Button></form>
+      <Button variant="secondary" onClick={()=>driverMutation.mutate('resend')} disabled={driverMutation.isPending}>إعادة إرسال رمز التأكيد</Button>
+     </div>:null}
+     {trip.status==='IN_PROGRESS'&&(delivery.status==='DELIVERED'||delivery.status==='FAILED')?<div className={styles.actions}><Button variant="secondary" onClick={()=>setDriverAction('return')}>العودة إلى الفرع</Button><small>لا يمكن إنهاء العودة قبل إنهاء جميع طلبات الرحلة.</small></div>:null}
+     {trip.status==='RETURNING'?<Button onClick={()=>setDriverAction('complete')}>إنهاء الرحلة</Button>:null}
+     {delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<Button onClick={()=>setDriverAction('collect')}>تسجيل تحصيل النقد</Button>:null}
+     {driverMutation.isError?<p className={styles.error} role="alert">{apiMessage(driverMutation.error,'تعذر تنفيذ إجراء التوصيل. حدّث الطلب وتحقق من حالته.')}</p>:null}
+     {driverMutation.isSuccess?<p className={styles.driverSuccess} role="status">تم تنفيذ الإجراء بنجاح وتحديث بيانات الطلب.</p>:null}
+    </div>:null}
+    {delivery.failureReason?<p className={styles.error}>سبب فشل التوصيل: {delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
    </section>
    <section className={styles.panel}>
     <h2>سجل الأحداث</h2>
@@ -90,5 +134,6 @@ export function OrderDetailPage(){
    </section>
   </>:null}
   <ConfirmDialog open={confirm!==null} onOpenChange={open=>{if(!open)setConfirm(null)}} title={confirm==='prepare'?'بدء تجهيز الطلب؟':'تأكيد جاهزية الطلب؟'} description={confirm==='prepare'?'سيتم نقل الطلب من جديد إلى قيد التجهيز.':'سيتم نقل الطلب إلى جاهز للتوصيل وإنشاء سجل توصيل.'} confirmLabel={confirm==='prepare'?'بدء التجهيز':'تأكيد الجاهزية'} onConfirm={()=>mutation.mutate()}/>
+  <ConfirmDialog open={showDriverConfirm} onOpenChange={open=>{if(!open)setDriverAction(null)}} title={driverAction&&driverAction in driverConfirmCopy?driverConfirmCopy[driverAction as keyof typeof driverConfirmCopy].title:''} description={driverAction&&driverAction in driverConfirmCopy?driverConfirmCopy[driverAction as keyof typeof driverConfirmCopy].description:''} confirmLabel={driverAction&&driverAction in driverConfirmCopy?driverConfirmCopy[driverAction as keyof typeof driverConfirmCopy].label:'تأكيد'} onConfirm={()=>{if(driverAction)driverMutation.mutate(driverAction)}}/>
  </>
 }
