@@ -1,0 +1,9 @@
+.pill { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pending { color: var(--pending-fg); background: var(--pending-bg); }
+.preparing { color: var(--preparing-fg); background: var(--preparing-bg); }
+.ready { color: var(--ready-fg); background: var(--ready-bg); }
+.out { color: var(--out-fg); background: var(--out-bg); }
+.delivered { color: var(--delivered-fg); background: var(--delivered-bg); }
+.returning { color: var(--returning-fg); background: var(--returning-bg); }
+.cancelled { color: var(--danger); background: var(--cancelled-bg); }
+.neutral { color: var(--neutral-fg); background: var(--neutral-bg); }
