@@ -2,29 +2,29 @@
 
 ## P1
 
-- Browser verification and screenshots at 390/820/1440 have not yet been captured; manual owner review remains required.
-- Keyboard navigation and screen-reader behavior have not yet been exercised in a browser. Radix primitives and visible focus styles are present in source, but runtime behavior remains unverified.
-- Contrast ratios were calculated for all eight status text/background pairs; all measured values are 5.33:1 or higher. This is a calculation, not an axe scan or complete accessibility certification.
-- Keyboard and screen-reader behavior require manual owner review.
+- Token-level contrast calculations are documented in `docs/ACCESSIBILITY-REVIEW.md`. Status pairs range from 5.33:1 to 6.81:1; the new focus indicator measures 6.45:1 on white and 6.01:1 on paper.
+- axe scan, keyboard-only traversal, RTL arrow-key behavior, dialog focus trapping/return, screen-reader announcements, and screenshots at 390/820/1440 remain unverified because no browser session was available.
 
 ## P2
 
-- Password reauthentication and one-time request retry are implemented in dashboard PR #11. Browser runtime verification remains pending. Production authentication was not exercised with real credentials; no production login was performed.
+- Password reauthentication and one-time retry of interrupted requests are implemented in PR #11 and merged. Browser runtime verification remains pending.
+- Production authentication was not exercised with real credentials; no production login was performed.
 
 ## P3
 
-- Responsive browser runtime verification and screenshots at 390/820/1440 remain outstanding owner evidence.
-- Browser runtime verification and responsive screenshots for this phase remain outstanding owner verification evidence.
+- The responsive orders workbench, status counts, sidebar new-order count, structured customer address, and allocated batch/expiry details are implemented and merged in PR #14.
+- Browser runtime verification and screenshots at 390/820/1440 remain outstanding.
 
 ## P4
 
-- The backend has no trip-list or trip-detail read endpoint. Dispatch uses the paginated READY_FOR_DELIVERY order queue, and driver actions are exposed from each assigned order detail. A consolidated trip checklist/history is not available without a separately approved backend proposal.
-- Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen now explains this backend limitation.
-- Driver actions require the signed-in user to be the assigned DELIVERY_AGENT and to have an active on-duty branch assignment. Other staff can view trip and delivery status but cannot execute driver actions.
-- A trip with failed deliveries cannot be completed until the return-inspection workflow is completed by authorized staff. This dependency is handled by the backend; P4 does not add return inspection.
-- BE-3 was merged into `pharmacy-backend` main in PR #32 (commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`). The seed has not been run against a live database; no production seed was run.
-- Production deployment of the backend dependencies and live delivery actions have not been verified. No production login or write was performed.
-- Browser runtime, keyboard-only review, contrast measurement, and screenshots at 390/820/1440 remain unverified owner evidence.
+- No trip-list or trip-detail read endpoint exists. Dispatch uses the paginated READY_FOR_DELIVERY queue, and driver actions are exposed from each assigned order detail. A consolidated trip checklist/history would require a separately approved backend proposal.
+- Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen explains this API limitation.
+- Driver actions require the signed-in user to be the assigned DELIVERY_AGENT with an active on-duty branch assignment. Other staff see trip status read-only.
+- A trip with failed deliveries cannot be completed until authorized staff complete return inspection.
+- BE-3 was merged into `pharmacy-backend` main in PR #32 (commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`). The seed was not run against a live database; no production seed was run.
+- As checked on 2026-12-31, the latest Vercel production deployments did not include the newest dashboard P1/P3 commits or backend BE-3 merge. No manual deployment was triggered.
+- Browser runtime verification, keyboard review, and responsive screenshots for P4 remain unverified.
+
 ## P5
 
 - The returns desk reads `RETURNING` orders, allows authorized users to receive returned deliveries, and inspect every allocation with a damaged quantity.
