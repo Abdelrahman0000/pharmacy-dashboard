@@ -4,13 +4,14 @@
 
 - Browser verification and screenshots at 390/820/1440 have not yet been captured; manual owner review remains required.
 - Contrast ratios have not yet been measured with an external accessibility tool; do not mark the contrast acceptance item verified until measured.
-- Automated accessibility suites are intentionally not present by owner decision. Keyboard and screen-reader behavior require manual owner review.
+- Keyboard and screen-reader behavior require manual owner review.
+
+## P2
+
+- The branch selector is wired to the selected branch locally. Feature-level branch-scoped data queries will consume this context in P3 and later.
+- Production authentication was not exercised with real credentials. Only the unauthenticated session endpoint response was observed; owner approval is required before any production login.
 
 ## P0
 
-- No production API contract is consumed yet.
-- The mock `GET /branches` response is deliberately fictional and must not be treated as a backend contract.
-- The owner has permanently decided that this repository has no automated tests or test runner. This is a decision, not a gap; compensating verification controls are recorded in `DECISIONS.md`.
-- The supplied playbook PDF binary is available in the source conversation but could not be committed through the available GitHub file-writing interface.
-- Runtime checks, mock API checks, typecheck, lint, and production build must be executed and their actual results recorded before this phase can be called verified.
-- Vercel Preview deployment and browser-level verification require the repository's connected Vercel project and a running preview environment; neither is claimed as verified here.
+- The supplied playbook PDF binary could not be committed through the available GitHub file-writing interface.
+- The owner has permanently decided that this repository has no automated tests or test runner. This is a decision, not a gap; compensating verification controls are recorded in DECISIONS.md.

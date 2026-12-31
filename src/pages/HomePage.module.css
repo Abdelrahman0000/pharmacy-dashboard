@@ -1,0 +1,1 @@
+.panel{margin-top:24px;padding:24px;background:white;border:1px solid var(--line);border-radius:8px}.panel h2{margin:0 0 8px}.panel p{color:var(--ink-500);margin:0 0 24px}.panel>div{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);font-size:13px}.panel>div span{color:var(--ink-500)}
