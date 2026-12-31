@@ -43,7 +43,7 @@ const server=createServer(async(req,res)=>{
   return send(res,200,{user:{id:index,name:account.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':'مستخدم تجريبي',email:account.email,phone:null},role:{name:account.role},permissions:account.permissions,branchScope:account.role==='COMPANY_OWNER'?'ALL':'ASSIGNED',branches:account.branches.map(branch=>({...branch,isOnDuty:true})),jobTitle:account.jobTitle})
  }
  if(url.pathname==='/delivery/drivers/eligible'&&req.method==='GET'){
-  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\\s+/i,''))
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
   if(!account)return error(res,401,'Unauthorized')
   if(!account.permissions.includes('MANAGE_DELIVERY'))return error(res,403,'Forbidden resource')
   const branchId=Number(url.searchParams.get('branchId'))
@@ -53,7 +53,7 @@ const server=createServer(async(req,res)=>{
   return send(res,200,drivers)
  }
  if(url.pathname==='/delivery/trips'&&req.method==='POST'){
-  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\\s+/i,''))
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
   if(!account)return error(res,401,'Unauthorized')
   if(!account.permissions.includes('MANAGE_DELIVERY'))return error(res,403,'Forbidden resource')
   let body
