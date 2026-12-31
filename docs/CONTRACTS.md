@@ -61,6 +61,14 @@
 - Only `PREPARING` orders can transition to `READY_FOR_DELIVERY`; otherwise HTTP 409 with `Only PREPARING orders can be marked as ready`.
 - Creates the delivery record and an order event.
 
+## Development-only mock
+
+- The mock uses fictional accounts, tokens, customers, branches, products, and orders only. It never reads production credentials or data.
+- Routes: GET /branches, POST /auth/login, GET /auth/session, GET /orders, GET /orders/:id, PATCH /orders/:id/prepare, PATCH /orders/:id/ready.
+- The mock enforces the same role permissions, branch visibility, pagination, status filtering, 404 and 409 transition rules for the supported flows.
+- Mock monetary values are decimal strings and list responses use the backend `{ data, meta }` shape.
+- The mock is local development only and is not a production API contract.
+
 ## Delivery dispatch
 
 ### GET /delivery/drivers/eligible
@@ -82,6 +90,8 @@
 - Orders must belong to the branch, be `READY_FOR_DELIVERY`, and have a `WAITING_DRIVER` delivery with no trip.
 - A driver must satisfy the eligible-driver rule at transaction time.
 - Conflicts return 409; invalid payloads return 400.
+- The development mock uses fictional drivers and orders only and mirrors the eligibility and assignment state transitions.
+
 
 ## Delivery returns
 
@@ -90,6 +100,11 @@
 - Permission: `VIEW_ORDERS`.
 - Uses the existing paginated `{ data, meta }` order-list response and branch-scope rules.
 - The list item does not include delivery failure details; the dashboard loads `GET /orders/:id` for each visible return to read the delivery failure reason, notes, failed timestamp, assigned driver, and item allocations.
+
+### GET /orders/:id — return detail fields
+
+- The existing order detail response includes `delivery.failureReason`, `delivery.failureNotes`, `delivery.failedAt`, `delivery.trip.driver`, and item `allocations`.
+- Each allocation includes its `id`, `quantity`, `status`, `damagedQuantity`, and related inventory/batch data.
 
 ### PATCH /delivery/orders/:orderId/receive-return
 
@@ -106,6 +121,8 @@
 - Every allocation must be included exactly once; `damagedQuantity` must be between zero and the allocation quantity; notes are limited to 500 characters.
 - Success records inspection, releases allocations, removes damaged quantities from inventory, records damaged stock movements, and changes the order to `CANCELLED`.
 - The backend performs the final validation and transaction; the UI must not assume success.
+- COMPANY_OWNER may inspect across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
+
 
 ## Delivery driver workflow
 
@@ -119,14 +136,14 @@
 ### PATCH /delivery/orders/:orderId/confirm
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
-- Request: `{ "otp": string }` where otp contains exactly six digits.
-- Success: `{ invalidOtp: false, message, orderId, saleId, invoiceNumber, deliveredAt }`.
-- Invalid OTP returns HTTP 401 with message `Invalid OTP`. This is not an expired login session and must not clear the stored token.
+- Request: { "otp": string } where otp contains exactly six digits.
+- Success: { invalidOtp: false, message, orderId, saleId, invoiceNumber, deliveredAt }.
+- Invalid OTP returns HTTP 401 with message "Invalid OTP". This is not an expired login session and must not clear the stored token.
 
 ### PATCH /delivery/orders/:orderId/fail
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
-- Request: `{ reason: "CUSTOMER_ABSENT" | "CUSTOMER_REFUSED" | "ADDRESS_UNREACHABLE" | "CONTACT_FAILED" | "OTHER", notes?: string }`.
+- Request: { reason: "CUSTOMER_ABSENT" | "CUSTOMER_REFUSED" | "ADDRESS_UNREACHABLE" | "CONTACT_FAILED" | "OTHER", notes?: string }.
 - Notes are limited to 500 characters. A failed delivery enters the return workflow and requires authorized branch return processing.
 
 ### PATCH /delivery/orders/:orderId/resend-otp
@@ -139,18 +156,19 @@
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
 - No request body. Only a delivered cash-on-delivery order with pending payment can be collected.
-- Success: `{ message, amount: Decimal string, collectedAt, orderId, paymentStatus: "COLLECTED" }`.
+- Success: { message, amount: Decimal string, collectedAt, orderId, paymentStatus: "COLLECTED" }.
 
 ### PATCH /delivery/trips/:id/return
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
 - No request body. Only an IN_PROGRESS trip whose stops have all been delivered or failed can return to the branch.
+- The backend is authoritative for stop-state validation.
 
 ### PATCH /delivery/trips/:id/complete
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
 - No request body. Only a RETURNING trip can be completed; delivered cash-on-delivery orders must have their payment collected, and failed deliveries must pass return inspection first.
-
+\n
 ## Stock requests
 
 Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`.

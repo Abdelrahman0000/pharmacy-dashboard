@@ -55,7 +55,7 @@ export function StockRequestsPage(){
  const products=useQuery({queryKey:['stock-request-products'],queryFn:getStockProducts,enabled:createOpen&&requestType==='STOCK_IN',retry:false})
  const batches=useQuery({queryKey:['stock-request-batches'],queryFn:getStockBatches,enabled:createOpen,retry:false})
  const productOptions=useMemo(()=>((products.data??[]) as StockProduct[]).filter(product=>product.isActive&&product.name.toLocaleLowerCase('ar').includes(productSearch.trim().toLocaleLowerCase('ar'))),[products.data,productSearch])
- const batchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>requestType==='STOCK_OUT'||stockInMode==='existing'?requestType==='STOCK_OUT'||!productId||batch.productId===Number(productId):false),[batches.data,requestType,stockInMode,productId])
+ const batchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>requestType==='STOCK_OUT'||(stockInMode==='existing'&&(!productId||batch.productId===Number(productId)))),[batches.data,requestType,stockInMode,productId])
  const canCreateIn=session?.permissions.includes('CREATE_STOCK_IN_REQUEST')??false
  const canCreateOut=session?.permissions.includes('CREATE_STOCK_OUT_REQUEST')??false
  const canApprove=session?.permissions.includes('APPROVE_STOCK_REQUESTS')??false
@@ -96,8 +96,8 @@ export function StockRequestsPage(){
  return <>
   <PageHeader title="طلبات المخزون" description="إنشاء ومتابعة طلبات إدخال وإخراج المخزون واعتمادها حسب صلاحياتك." actions={<div className={styles.headerActions}>{canCreateIn?<Button onClick={()=>{setRequestType('STOCK_IN');setCreateOpen(true)}}>طلب إدخال جديد</Button>:null}{canCreateOut?<Button variant="secondary" onClick={()=>{setRequestType('STOCK_OUT');setCreateOpen(true)}}>طلب إخراج جديد</Button>:null}</div>}/>
   <section className={styles.filters} aria-label="فلاتر طلبات المخزون">
-   <Select label="الحالة" value={params.get('status')??''} onChange={value=>updateFilter('status',value)} options={[{value:'PENDING',label:'قيد الانتظار'},{value:'APPROVED',label:'تم الاعتماد'},{value:'REJECTED',label:'مرفوض'}]}/>
-   <Select label="النوع" value={params.get('type')??''} onChange={value=>updateFilter('type',value)} options={[{value:'STOCK_IN',label:'إدخال مخزون'},{value:'STOCK_OUT',label:'إخراج مخزون'}]}/>
+   <Select label="الحالة" value={params.get('status')??''} onChange={value=>updateFilter('status',value)} placeholder="كل الحالات" options={[{value:'PENDING',label:'قيد الانتظار'},{value:'APPROVED',label:'تم الاعتماد'},{value:'REJECTED',label:'مرفوض'}]}/>
+   <Select label="النوع" value={params.get('type')??''} onChange={value=>updateFilter('type',value)} placeholder="كل الأنواع" options={[{value:'STOCK_IN',label:'إدخال مخزون'},{value:'STOCK_OUT',label:'إخراج مخزون'}]}/>
    <label className={styles.filterField}><span>الفرع</span><select value={branchFilter} onChange={event=>setBranchFilter(event.target.value)}><option value="active">الفرع الحالي</option>{session?.branchScope==='ALL'?<option value="all">كل الفروع</option>:null}{branches.map(branch=><option key={branch.id} value={String(branch.id)}>{branch.name}</option>)}</select></label>
    <Button variant="secondary" onClick={()=>void list.refetch()}>تحديث</Button>
   </section>
