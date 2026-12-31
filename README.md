@@ -12,7 +12,9 @@ The approved `Pharmora_Dashboard_Playbook.pdf` is the execution authority. P0 is
 
 ## Stack
 
-React 19, Vite 7, TypeScript 5.9 strict, React Router 7, TanStack Query 5, TanStack Table 8, Axios, React Hook Form, Zod 4, Radix UI Primitives, CSS Modules, Vitest, ESLint 9, and Playwright.
+React 19, Vite 7, TypeScript 5.9 strict, React Router 7, TanStack Query 5, TanStack Table 8, Axios, React Hook Form, Zod 4, Radix UI Primitives, CSS Modules, ESLint 9, and Playwright for the later browser-verification phase.
+
+Automated test cases and a test runner are intentionally omitted per owner direction. See [Decisions](docs/DECISIONS.md) and [Gaps](docs/GAPS.md).
 
 No Tailwind, component library, charting library, or unapproved dependency additions.
 
@@ -23,7 +25,7 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - `npm run dev`: Vite development server.
 - `npm run mock-api`: fictional development-only API on port 4000.
 - `npm run check-tokens`: enforce token and logical-property rules.
-- `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`: quality checks.
+- `npm run typecheck`, `npm run lint`, `npm run build`: quality checks.
 
 ## Project structure
 
