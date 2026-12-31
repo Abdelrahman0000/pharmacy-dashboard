@@ -98,7 +98,7 @@ const server=createServer(async(req,res)=>{
   if(action==='start'){
    if(trip.status!=='PLANNED')return error(res,409,'Only planned trips can be started')
    trip.status='IN_PROGRESS';trip.startedAt=new Date().toISOString()
-   trip.deliveries.forEach(stop=>{const order=orders.find(item=>item.id===stop.orderId);if(!order||order.delivery.status!=='ASSIGNED'||order.status!=='READY_FOR_DELIVERY')return;stop.status='PICKED_UP';order.delivery.status='PICKED_UP';order.delivery.pickedUpAt=trip.startedAt;order.delivery.trip.status='IN_PROGRESS';order.status='OUT_FOR_DELIVERY';order.outForDeliveryAt=trip.startedAt;addOrderEvent(order,'READY_FOR_DELIVERY','OUT_FOR_DELIVERY','خرج الطلب للتوصيل',account)})
+   trip.deliveries.forEach(stop=>{const order=orders.find(item=>item.id===stop.orderId);if(!order||order.delivery.status!=='ASSIGNED'||order.status!=='READY_FOR_DELIVERY')return;stop.status='PICKED_UP';order.delivery.status='PICKED_UP';order.delivery.pickedUpAt=trip.startedAt;order.delivery.otpSentAt=trip.startedAt;order.delivery.trip.status='IN_PROGRESS';order.status='OUT_FOR_DELIVERY';order.outForDeliveryAt=trip.startedAt;addOrderEvent(order,'READY_FOR_DELIVERY','OUT_FOR_DELIVERY','خرج الطلب للتوصيل',account)})
    return send(res,200,{...trip})
   }
   if(action==='return'){

@@ -14,6 +14,7 @@ import {completeTrip,collectDeliveryCash,confirmDelivery,failDelivery,resendDeli
 import {deliveryFailureReasons,type DeliveryFailureReason} from '../dispatch/delivery.schema'
 import {getOrder,markOrderReady,startPreparation} from './orders.api'
 import {formatDate,formatMoney,serviceLabel} from './order-format'
+import {deliveryStatusLabel,tripStatusLabel} from '../dispatch/delivery-format'
 import styles from './OrderDetailPage.module.css'
 type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'|'resend'
 const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
@@ -60,7 +61,7 @@ export function OrderDetailPage(){
  const canReady=canManage&&order?.status==='PREPARING'
  const trip=order?.delivery?.trip
  const delivery=order?.delivery
- const isAssignedDriver=Boolean(session?.jobTitle?.name==='DELIVERY_AGENT'&&trip?.driver.id===session.user.id&&session.branches.some(branch=>branch.id===order?.branch.id&&branch.isOnDuty))
+ const isAssignedDriver=Boolean(session&&session.jobTitle?.name==='DELIVERY_AGENT'&&trip&&trip.driver.id===session.user.id&&session.branches.some(branch=>branch.id===order?.branch.id&&branch.isOnDuty))
  const showDriverConfirm=driverAction==='start'||driverAction==='return'||driverAction==='complete'||driverAction==='collect'
  const driverConfirmCopy:Record<'start'|'return'|'complete'|'collect',{title:string;description:string;label:string}>={start:{title:'بدء الرحلة؟',description:'سيتم بدء الرحلة ونقل طلباتها إلى خارج للتوصيل، وإرسال رموز التأكيد للعملاء عبر البريد الإلكتروني.',label:'بدء الرحلة'},return:{title:'العودة إلى الفرع؟',description:'لن تقبل العملية إلا بعد إنهاء أو فشل جميع طلبات الرحلة.',label:'تأكيد العودة'},complete:{title:'إنهاء الرحلة؟',description:'سيتم إغلاق الرحلة بعد استيفاء متطلبات إنهائها.',label:'إنهاء الرحلة'},collect:{title:'تأكيد تحصيل النقد؟',description:'سيتم تسجيل مبلغ الطلب كمحصّل. تأكد من استلام المبلغ من العميل.',label:'تأكيد التحصيل'}}
  return <>
@@ -107,9 +108,9 @@ export function OrderDetailPage(){
    <section className={styles.panel}>
     <h2>التوصيل</h2>
     {delivery?<div className={styles.grid}>
-     <div className={styles.item}><span>حالة التوصيل</span><strong>{delivery.status}</strong></div>
+     <div className={styles.item}><span>حالة التوصيل</span><strong>{deliveryStatusLabel(delivery.status)}</strong></div>
      <div className={styles.item}><span>مندوب التوصيل</span><strong>{trip?.driver.name??'لم يتم تعيين مندوب'}</strong></div>
-     <div className={styles.item}><span>حالة الرحلة</span><strong>{trip?.status??'لم تبدأ'}</strong></div>
+     <div className={styles.item}><span>حالة الرحلة</span><strong>{trip?tripStatusLabel(trip.status):'لم تبدأ'}</strong></div>
     </div>:<p>لم يتم إنشاء سجل توصيل لهذا الطلب بعد.</p>}
     {isAssignedDriver&&delivery&&trip?<div className={styles.driverPanel}>
      <h3>إجراءات مندوب التوصيل</h3>
@@ -125,7 +126,7 @@ export function OrderDetailPage(){
      {driverMutation.isError?<p className={styles.error} role="alert">{apiMessage(driverMutation.error,'تعذر تنفيذ إجراء التوصيل. حدّث الطلب وتحقق من حالته.')}</p>:null}
      {driverMutation.isSuccess?<p className={styles.driverSuccess} role="status">تم تنفيذ الإجراء بنجاح وتحديث بيانات الطلب.</p>:null}
     </div>:null}
-    {delivery?.failureReason?<p className={styles.error}>سبب فشل التوصيل: {delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
+    {delivery?.failureReason?<p className={styles.error}>سبب فشل التوصيل: {failureLabels[delivery.failureReason as DeliveryFailureReason]??delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
    </section>
    <section className={styles.panel}>
     <h2>سجل الأحداث</h2>
