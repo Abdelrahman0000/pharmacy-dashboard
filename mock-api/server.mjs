@@ -57,6 +57,7 @@ const server=createServer(async(req,res)=>{
   const branchId=Number(url.searchParams.get('branchId'))
   if(!Number.isInteger(branchId)||branchId<1)return error(res,400,'Validation failed')
   if(!hasBranch(account,branchId))return error(res,403,'You are not allowed to access this branch')
+  if(!branches.some(branch=>branch.id===branchId))return error(res,404,'Active branch not found')
   const drivers=accounts.filter(candidate=>driverEligible(candidate,branchId)).map(candidate=>({id:userIdFor(candidate),name:'مندوب تجريبي',phone:'01000000006'})).sort((a,b)=>a.name.localeCompare(b.name))
   return send(res,200,drivers)
  }
@@ -69,6 +70,7 @@ const server=createServer(async(req,res)=>{
   if(!body||typeof body!=='object'||Array.isArray(body))return error(res,400,'Validation failed')
   if(Object.keys(body).some(key=>!['branchId','driverId','orderIds'].includes(key))||!Number.isInteger(body.branchId)||body.branchId<1||!Number.isInteger(body.driverId)||body.driverId<1||!Array.isArray(body.orderIds)||!body.orderIds.length||body.orderIds.length>10||body.orderIds.some(id=>!Number.isInteger(id)||id<1)||new Set(body.orderIds).size!==body.orderIds.length)return error(res,400,'Validation failed')
   if(!hasBranch(account,body.branchId))return error(res,403,'You are not allowed to access this branch')
+  if(!branches.some(branch=>branch.id===body.branchId))return error(res,404,'Active branch not found')
   const driver=accounts.find(candidate=>userIdFor(candidate)===body.driverId)
   if(!driver||!driverEligible(driver,body.branchId))return error(res,400,'Driver is not eligible or already has an active trip')
   const selected=body.orderIds.map(id=>orders.find(order=>order.id===id))
