@@ -1,16 +1,15 @@
 name: Generate dependency lockfile
 
 on:
-  push:
+  pull_request:
     branches:
-      - chore/bootstrap
+      - main
 
 permissions:
   contents: write
 
 jobs:
   generate:
-    if: github.event.head_commit.message != 'chore: add npm lockfile'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
