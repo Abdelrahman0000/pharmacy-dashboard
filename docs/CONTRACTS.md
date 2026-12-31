@@ -171,7 +171,7 @@
 \n
 ## Stock requests
 
-Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`.
+Contract source: `pharmacy-backend` main, commit `2589699f2317fed7a3eeba9f13a447d39643cd66`.
 
 ### GET /inventory/requests
 
@@ -229,4 +229,4 @@ Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171
 - Date boundaries are interpreted in `Africa/Cairo`; start date is inclusive and end date includes the whole calendar day.
 - Non-owner users are restricted to their active assigned branches. COMPANY_OWNER can view all branches. An out-of-scope branch filter returns HTTP 403.
 - Success: `{ data: StockMovement[], pagination: { total, page, limit, totalPages } }`.
-- Each row includes movement id, inventoryId, saleId, createdById, type, quantity, quantityBefore, quantityAfter, createdAt, and inventory.branch + inventory.batch + inventory.batch.product. The endpoint currently does not include the `createdBy` relation; the dashboard shows an explicit unavailable label instead of guessing the performer name.
+- Each row includes movement id, inventoryId, saleId, createdById, type, quantity, quantityBefore, quantityAfter, createdAt, `createdBy` (`id`, `name`, nullable for historical or unattributed movements), and inventory.branch + inventory.batch + inventory.batch.product.
