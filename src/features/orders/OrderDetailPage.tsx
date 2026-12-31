@@ -19,9 +19,9 @@ import styles from './OrderDetailPage.module.css'
 type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'|'resend'
 const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
-export function OrderDetailPage(){
+export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverride?:number;embedded?:boolean}){
  const {id}=useParams()
- const orderId=Number(id)
+ const orderId=orderIdOverride??Number(id)
  const navigate=useNavigate()
  const client=useQueryClient()
  const {session}=useAuth()
@@ -65,7 +65,7 @@ export function OrderDetailPage(){
  const showDriverConfirm=driverAction==='start'||driverAction==='return'||driverAction==='complete'||driverAction==='collect'
  const driverConfirmCopy:Record<'start'|'return'|'complete'|'collect',{title:string;description:string;label:string}>={start:{title:'بدء الرحلة؟',description:'سيتم بدء الرحلة ونقل طلباتها إلى خارج للتوصيل، وإرسال رموز التأكيد للعملاء عبر البريد الإلكتروني.',label:'بدء الرحلة'},return:{title:'العودة إلى الفرع؟',description:'تأكد من إنهاء كل الطلبات وتحصيل النقد من جميع الطلبات المدفوعة عند الاستلام. بعد بدء العودة لن يمكن تسجيل التحصيل من هذه الرحلة.',label:'تأكيد العودة'},complete:{title:'إنهاء الرحلة؟',description:'سيتم إغلاق الرحلة بعد استيفاء متطلبات إنهائها.',label:'إنهاء الرحلة'},collect:{title:'تأكيد تحصيل النقد؟',description:'سيتم تسجيل مبلغ الطلب كمحصّل. تأكد من استلام المبلغ من العميل.',label:'تأكيد التحصيل'}}
  return <>
-  <PageHeader title={order?'الطلب '+order.orderNumber:'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>
+  {!embedded?<PageHeader title={order?'الطلب '+order.orderNumber:'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>:null}
   {query.isPending?<div role="status" aria-busy="true">جارٍ تحميل تفاصيل الطلب…</div>:null}
   {order?<>
    <section className={styles.panel}>
@@ -95,12 +95,13 @@ export function OrderDetailPage(){
      <div className={styles.item}><span>رقم الهاتف</span><strong>{order.recipientPhone}</strong></div>
      <div className={styles.item}><span>ملاحظات العميل</span><strong className={styles.notes}>{order.customerNotes||'لا توجد ملاحظات'}</strong></div>
     </div>
+    <div className={styles.address}><strong>العنوان المسجل للطلب</strong><p>{[order.addressSnapshot.label,order.addressSnapshot.street,order.addressSnapshot.buildingNumber?'مبنى '+order.addressSnapshot.buildingNumber:null,order.addressSnapshot.floor?'الدور '+order.addressSnapshot.floor:null,order.addressSnapshot.apartment?'شقة '+order.addressSnapshot.apartment:null,order.addressSnapshot.landmark?'علامة مميزة: '+order.addressSnapshot.landmark:null,order.addressSnapshot.zone.name,order.addressSnapshot.zone.city,order.addressSnapshot.zone.governorate].filter(Boolean).join('، ')}</p></div>
    </section>
    <section className={styles.panel}>
     <h2>أصناف الطلب</h2>
     <div className={styles.tableWrap}>
      <table className={styles.table}><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
-      {order.items.map(item=><tr key={item.id}><td>{item.productNameSnapshot}</td><td>{item.quantity}</td><td>{formatMoney(item.unitPrice)}</td><td>{formatMoney(item.totalPrice)}</td></tr>)}
+      {order.items.map(item=><tr key={item.id}><td>{item.productNameSnapshot}{item.allocations.length?<div className={styles.allocations}>{item.allocations.map(allocation=><small key={allocation.id}>دفعة {allocation.inventory.batch.batchNumber} · الكمية {allocation.quantity} · الصلاحية {formatDate(allocation.inventory.batch.expiryDate)}</small>)}</div>:<small className={styles.allocationPending}>لم تُخصص دفعات لهذا الصنف بعد.</small>}</td><td>{item.quantity}</td><td>{formatMoney(item.unitPrice)}</td><td>{formatMoney(item.totalPrice)}</td></tr>)}
      </tbody></table>
     </div>
     <div className={styles.total}><span>الإجمالي الفرعي: {formatMoney(order.subtotal)}</span><span>رسوم التوصيل: {formatMoney(order.deliveryFee)}</span><span>الإجمالي: {formatMoney(order.totalAmount)}</span></div>
