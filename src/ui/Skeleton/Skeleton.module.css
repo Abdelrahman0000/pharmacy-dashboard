@@ -1,0 +1,2 @@
+.stack { display: grid; gap: 8px; }
+.row { display: block; height: 40px; border-radius: 4px; background: #E9EDF3; }
