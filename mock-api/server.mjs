@@ -42,6 +42,16 @@ const server=createServer(async(req,res)=>{
   const index=accounts.indexOf(account)+1
   return send(res,200,{user:{id:index,name:account.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':'مستخدم تجريبي',email:account.email,phone:null},role:{name:account.role},permissions:account.permissions,branchScope:account.role==='COMPANY_OWNER'?'ALL':'ASSIGNED',branches:account.branches.map(branch=>({...branch,isOnDuty:true})),jobTitle:account.jobTitle})
  }
+ if(url.pathname==='/delivery/drivers/eligible'&&req.method==='GET'){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('MANAGE_DELIVERY'))return error(res,403,'Forbidden resource')
+  const branchId=Number(url.searchParams.get('branchId'))
+  if(!Number.isInteger(branchId)||branchId<1)return error(res,400,'Validation failed')
+  if(!hasBranch(account,branchId))return error(res,403,'You are not allowed to access this branch')
+  const drivers=[{id:94001,name:'مندوب تجريبي أول',phone:'01000094001'},{id:94002,name:'مندوب تجريبي ثانٍ',phone:'01000094002'}].filter(driver=>!activeDrivers.has(driver.id))
+  return send(res,200,drivers)
+ }
  if(url.pathname==='/delivery/trips'&&req.method==='POST'){
   const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
   if(!account)return error(res,401,'Unauthorized')
