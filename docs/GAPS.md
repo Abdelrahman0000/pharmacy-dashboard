@@ -30,3 +30,9 @@
 - The returns desk reads `RETURNING` orders, allows authorized users to receive returned deliveries, and inspect every allocation with a damaged quantity.
 - Backend BE-4 is merged in `pharmacy-backend` main (PR #34, commit `f01c75a88d0d2c4384d88af059c70f3bf1989750`): COMPANY_OWNER can receive and inspect returns across branches without a UserBranch assignment; all other roles retain active on-duty assignment checks.
 - Production deployment and live production return processing have not been verified. Do not claim the workflow is live until the backend deployment is confirmed.
+
+
+## P6
+- Stock-request list, status/type filters, stock-in and stock-out creation, manager approval, and reason-required rejection are implemented in the P6 pull request.
+- Current stock balances are not displayed because the backend has no stock-balance read endpoint. Batch selection is validated for the selected branch by the backend.
+- Production deployment and browser runtime verification remain pending.
