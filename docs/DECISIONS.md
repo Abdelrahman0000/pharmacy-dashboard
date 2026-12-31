@@ -38,7 +38,6 @@
 | Build dispatch around the ready-orders queue, eligible-driver lookup, and atomic trip creation; keep the selected branch as shell state. | Simulate assignment locally or infer driver eligibility from order detail. | Backend eligibility and assignment are authoritative; the UI must not invent or cache eligibility. | 2026-12-31 |
 | Cap a dispatch selection at 10 unique orders and require a currently eligible driver before enabling creation. | Allow arbitrary batch sizes or optimistic assignment. | Mirrors the backend trip DTO and transaction rules. | 2026-12-31 |
 
-
 ## P4b driver workflow
 
 | Decision | Alternatives | Reason | Date |
@@ -46,7 +45,6 @@
 | Render driver actions only for the assigned DELIVERY_AGENT with an active on-duty branch assignment; show trip status read-only to everyone else. | Treat DELIVERY_AGENT as a role or show driver controls to managers. | Backend authorization requires job title, trip ownership, and on-duty assignment; the UI mirrors the same boundary. | 2026-12-31 |
 | Keep driver actions inside the existing order detail because the backend exposes no trip-list/detail read endpoint. | Add a fabricated trip history assembled from unrelated order pages. | Avoid implying data the API cannot provide. | 2026-12-31 |
 | Preserve the login token for delivery OTP 401 responses and clear it only for the auth guard's Unauthorized response. | Clear the session on every HTTP 401. | Invalid OTP is an action-level authorization failure, not proof that the login session expired. | 2026-12-31 |
-
 
 ## P3 orders workbench follow-up
 
@@ -56,9 +54,16 @@
 | Render status counts and the sidebar new-order count using existing `GET /orders?limit=1` responses and `meta.total`. | Invent aggregate endpoints or calculate totals from the current page. | Uses only the existing API and never presents a page-local count as a global total. | 2026-12-31 |
 | Parse the address snapshot using the exact object persisted by checkout and show batch allocation data from the existing order detail response. | Keep address as opaque JSON or infer missing address fields. | The backend checkout service and Prisma relation confirm the stored field names and allocation includes. | 2026-12-31 |
 
-
 ## P1 accessibility follow-up
 
 | Decision | Alternatives | Reason | Date |
 | --- | --- | --- | --- |
 | Use `#006B5B` for the visible keyboard focus indicator instead of the lighter turquoise token. | Keep the original token for brand consistency. | The original measured below 3:1 against the light surfaces; the replacement measures above 6:1. | 2026-12-31 |
+
+## P9 final readiness
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Do not add or run automated tests or a test runner for the dashboard; mark the Playbook E2E-report item as an explicit owner-approved deviation. | Add E2E tests to satisfy the generic final checklist. | Preserves the permanent owner decision; the approved CI checks are token validation, strict TypeScript, lint, and production build. | 2026-12-31 |
+| Do not claim production readiness while the production URL and visual browser checks are unverified. | Treat a successful GitHub build as proof of a live deployment. | Build success does not prove Vercel deployment, login-page availability, or runtime behavior. | 2026-12-31 |
+| Keep production deployment manual and only from `main`; do not deploy during this documentation/readiness PR. | Trigger a deployment from the phase branch or use an ad-hoc deployment. | Preserves the deployment policy and avoids consuming the limited Vercel deployment quota. | 2026-12-31 |
