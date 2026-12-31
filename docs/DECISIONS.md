@@ -29,3 +29,12 @@
 | Keep the selected branch in an AppShell context and include it in the orders query key and API filter. | Global mutable state or an independent branch selector in each feature. | The selected branch is a shell-level choice shared by work queues and detail navigation; the backend remains authoritative for branch authorization. | 2026-12-31 |
 | Validate list, detail, and mutation responses with Zod at the API boundary and preserve decimal money values as strings or numbers without coercing the response. | Trust inferred TypeScript types or silently normalize malformed responses. | Enforces the approved response-contract-first workflow and makes API drift visible. | 2026-12-31 |
 | Poll the orders list every 20 seconds and invalidate list/detail queries after successful status transitions. | WebSockets or optimistic status updates. | Matches the approved polling architecture and avoids showing a transition before the backend confirms it. | 2026-12-31 |
+
+## P4 delivery dispatch
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Build dispatch from the selected branch's `GET /orders?status=READY_FOR_DELIVERY` queue, select at most 10 orders, and assign one eligible driver through `POST /delivery/trips`. | Client-side eligibility guesses or splitting one trip across branches. | The backend owns assignment and eligibility; the selected branch is explicit and the API remains authoritative. | 2026-12-31 |
+| Show driver actions inside an order detail only when the session has `DELIVERY_AGENT`, the trip belongs to the signed-in user, and the branch assignment is on duty. | Treat delivery as a role or trust UI visibility alone. | Backend actions authorize by job title, trip ownership and on-duty assignment; the UI mirrors those checks without replacing server authorization. | 2026-12-31 |
+| Do not invent a trip-list or trip-detail endpoint; use the ready-order queue for dispatch and the existing order detail response for assigned-stop actions. | Add client-only trip history assembled from order pages. | The backend has no trip read endpoint, so the UI must not imply a complete trip overview. | 2026-12-31 |
+| Preserve the login token on HTTP 401 responses that are not the auth guard's `Unauthorized` message. | Clear the session on every 401. | Invalid delivery OTP also returns 401; it must not sign the driver out. | 2026-12-31 |
