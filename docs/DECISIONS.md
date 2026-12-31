@@ -46,3 +46,12 @@
 | Render driver actions only for the assigned DELIVERY_AGENT with an active on-duty branch assignment; show trip status read-only to everyone else. | Treat DELIVERY_AGENT as a role or show driver controls to managers. | Backend authorization requires job title, trip ownership, and on-duty assignment; the UI mirrors the same boundary. | 2026-12-31 |
 | Keep driver actions inside the existing order detail because the backend exposes no trip-list/detail read endpoint. | Add a fabricated trip history assembled from unrelated order pages. | Avoid implying data the API cannot provide. | 2026-12-31 |
 | Preserve the login token for delivery OTP 401 responses and clear it only for the auth guard's Unauthorized response. | Clear the session on every HTTP 401. | Invalid OTP is an action-level authorization failure, not proof that the login session expired. | 2026-12-31 |
+
+
+## P3 orders workbench follow-up
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| At widths of 1280px and above, open order details in a persistent side panel using the `selected` URL parameter; below that width, navigate to the standalone detail route. | Force a side panel at every width or replace the current detail route. | Keeps the list visible on desktop while preserving a readable mobile workflow and shareable URLs. | 2026-12-31 |
+| Render status counts and the sidebar new-order count using existing `GET /orders?limit=1` responses and `meta.total`. | Invent aggregate endpoints or calculate totals from the current page. | Uses only the existing API and never presents a page-local count as a global total. | 2026-12-31 |
+| Parse the address snapshot using the exact object persisted by checkout and show batch allocation data from the existing order detail response. | Keep address as opaque JSON or infer missing address fields. | The backend checkout service and Prisma relation confirm the stored field names and allocation includes. | 2026-12-31 |
