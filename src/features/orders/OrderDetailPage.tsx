@@ -16,7 +16,6 @@ import {getOrder,markOrderReady,startPreparation} from './orders.api'
 import {formatDate,formatMoney,serviceLabel} from './order-format'
 import styles from './OrderDetailPage.module.css'
 type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'|'resend'
-type DriverFormAction='confirm'|'fail'
 const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
 export function OrderDetailPage(){

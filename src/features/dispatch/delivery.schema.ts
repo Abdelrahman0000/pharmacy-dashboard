@@ -1,6 +1,5 @@
 import {z} from 'zod'
 const dateSchema=z.string().datetime({offset:true})
-const messageSchema=z.object({message:z.string()}).passthrough()
 export const deliveryFailureReasons=['CUSTOMER_ABSENT','CUSTOMER_REFUSED','ADDRESS_UNREACHABLE','CONTACT_FAILED','OTHER'] as const
 export const startTripResponseSchema=z.object({id:z.number().int().positive(),status:z.enum(['IN_PROGRESS','RETURNING','COMPLETED','CANCELLED'])}).passthrough()
 export const returnTripResponseSchema=z.object({message:z.string(),trip:z.object({id:z.number().int().positive(),status:z.literal('RETURNING')}).passthrough()}).passthrough()

@@ -1,6 +1,5 @@
-import {useState} from 'react'
-import {useSearchParams} from 'react-router-dom'
-import {Link} from 'react-router-dom'
+import {useEffect,useState} from 'react'
+import {Link,useSearchParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
@@ -25,6 +24,7 @@ export function DispatchPage(){
  const [selectedOrderIds,setSelectedOrderIds]=useState<number[]>([])
  const [driverId,setDriverId]=useState('')
  const [success,setSuccess]=useState<number|null>(null)
+ useEffect(()=>{setSelectedOrderIds([]);setDriverId('');setSuccess(null)},[branchId])
  const orders=useQuery({queryKey:['dispatch','orders',{branchId,page:pageNumber}],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getOrders({page:pageNumber,limit:20,status:'READY_FOR_DELIVERY',branchId})},enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
  const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getEligibleDrivers(branchId)},enabled:branchId!==undefined,retry:false})
  const create=useMutation({mutationFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return createDeliveryTrip({branchId,driverId:Number(driverId),orderIds:selectedOrderIds})},onSuccess:async trip=>{setSuccess(trip.id);setSelectedOrderIds([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['dispatch']})])},onError:async()=>{await Promise.all([client.invalidateQueries({queryKey:['dispatch','orders']}),client.invalidateQueries({queryKey:['dispatch','drivers']})])}})
