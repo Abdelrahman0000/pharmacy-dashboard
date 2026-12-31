@@ -1,4 +1,4 @@
-import {useMemo,useState,type FormEvent} from 'react'
+import {useMemo,useState,type ChangeEvent,type FormEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useAuth} from '../auth/useAuth'
@@ -79,30 +79,30 @@ export function CatalogManagementPage(){
   {error?<ErrorState title="تعذر تحميل بيانات الإدارة" description={apiMessage(error)} onRetry={()=>void refresh()}/>:<DataTable columns={columns as Column<typeof activeRows[number]>[]} rows={activeRows} rowKey={row=>String(row.id)} loading={loading} empty={<EmptyState title="لا توجد بيانات" description="لم يتم تسجيل عناصر في هذا القسم بعد."/>}/>}
   <Dialog open={productOpen} onOpenChange={setProductOpen} title={editingProduct?'تعديل منتج':'إضافة منتج'}>
    <form className={styles.form} onSubmit={submitProduct}>
-    <Field id="catalog-product-name" label="اسم المنتج" value={productDraft.name} onChange={event=>setProductDraft(value=>({...value,name:event.target.value}))} required/>
-    <div className={styles.formGrid}><Field id="catalog-product-barcode" label="الباركود" value={productDraft.barcode??''} onChange={event=>setProductDraft(value=>({...value,barcode:event.target.value}))}/><Field id="catalog-product-manufacturer" label="الشركة المصنعة" value={productDraft.manufacturer} onChange={event=>setProductDraft(value=>({...value,manufacturer:event.target.value}))} required/><Field id="catalog-product-ingredient" label="المادة الفعالة" value={productDraft.activeIngredient} onChange={event=>setProductDraft(value=>({...value,activeIngredient:event.target.value}))} required/><Field id="catalog-product-strength" label="التركيز" value={productDraft.strength} onChange={event=>setProductDraft(value=>({...value,strength:event.target.value}))} required/><Field id="catalog-product-form" label="الشكل الدوائي" value={productDraft.dosageForm} onChange={event=>setProductDraft(value=>({...value,dosageForm:event.target.value}))} required/><Field id="catalog-product-image" label="رابط الصورة" value={productDraft.imageUrl??''} onChange={event=>setProductDraft(value=>({...value,imageUrl:event.target.value}))}/></div>
-    <fieldset className={styles.categoryChoices}><legend>التصنيفات</legend>{categoryOptions.map(category=><label key={category.id}><input type="checkbox" checked={productDraft.categoryIds.includes(category.id)} onChange={event=>setProductDraft(value=>({...value,categoryIds:event.target.checked?[...value.categoryIds,category.id]:value.categoryIds.filter(id=>id!==category.id)}))}/>{category.nameAr}</label>)}</fieldset>
+    <Field id="catalog-product-name" label="اسم المنتج" value={productDraft.name} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,name:event.target.value}))} required/>
+    <div className={styles.formGrid}><Field id="catalog-product-barcode" label="الباركود" value={productDraft.barcode??''} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,barcode:event.target.value}))}/><Field id="catalog-product-manufacturer" label="الشركة المصنعة" value={productDraft.manufacturer} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,manufacturer:event.target.value}))} required/><Field id="catalog-product-ingredient" label="المادة الفعالة" value={productDraft.activeIngredient} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,activeIngredient:event.target.value}))} required/><Field id="catalog-product-strength" label="التركيز" value={productDraft.strength} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,strength:event.target.value}))} required/><Field id="catalog-product-form" label="الشكل الدوائي" value={productDraft.dosageForm} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,dosageForm:event.target.value}))} required/><Field id="catalog-product-image" label="رابط الصورة" value={productDraft.imageUrl??''} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,imageUrl:event.target.value}))}/></div>
+    <fieldset className={styles.categoryChoices}><legend>التصنيفات</legend>{categoryOptions.map(category=><label key={category.id}><input type="checkbox" checked={productDraft.categoryIds.includes(category.id)} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,categoryIds:event.target.checked?[...value.categoryIds,category.id]:value.categoryIds.filter(id=>id!==category.id)}))}/>{category.nameAr}</label>)}</fieldset>
     {productMutation.isError?<p className={styles.error}>{apiMessage(productMutation.error)}</p>:null}
     <Button type="submit" loading={productMutation.isPending}>حفظ المنتج</Button>
    </form>
   </Dialog>
   <Dialog open={categoryOpen} onOpenChange={setCategoryOpen} title={editingCategory?'تعديل تصنيف':'إضافة تصنيف'}>
    <form className={styles.form} onSubmit={submitCategory}>
-    <Field id="catalog-category-key" label="المفتاح (Slug)" value={categoryDraft.key} onChange={event=>setCategoryDraft(value=>({...value,key:event.target.value}))} required disabled={Boolean(editingCategory)}/>
-    <Field id="catalog-category-ar" label="الاسم بالعربية" value={categoryDraft.nameAr} onChange={event=>setCategoryDraft(value=>({...value,nameAr:event.target.value}))} required/>
-    <Field id="catalog-category-en" label="الاسم بالإنجليزية" value={categoryDraft.nameEn} onChange={event=>setCategoryDraft(value=>({...value,nameEn:event.target.value}))} required/>
-    <Field id="catalog-category-description" label="الوصف" value={categoryDraft.description??''} onChange={event=>setCategoryDraft(value=>({...value,description:event.target.value}))}/>
-    <Field id="catalog-category-image" label="رابط الصورة" value={categoryDraft.imageUrl??''} onChange={event=>setCategoryDraft(value=>({...value,imageUrl:event.target.value}))}/>
-    <Field id="catalog-category-order" label="ترتيب العرض" type="number" min="0" value={String(categoryDraft.sortOrder)} onChange={event=>setCategoryDraft(value=>({...value,sortOrder:Number(event.target.value)}))}/>
+    <Field id="catalog-category-key" label="المفتاح (Slug)" value={categoryDraft.key} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,key:event.target.value}))} required disabled={Boolean(editingCategory)}/>
+    <Field id="catalog-category-ar" label="الاسم بالعربية" value={categoryDraft.nameAr} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,nameAr:event.target.value}))} required/>
+    <Field id="catalog-category-en" label="الاسم بالإنجليزية" value={categoryDraft.nameEn} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,nameEn:event.target.value}))} required/>
+    <Field id="catalog-category-description" label="الوصف" value={categoryDraft.description??''} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,description:event.target.value}))}/>
+    <Field id="catalog-category-image" label="رابط الصورة" value={categoryDraft.imageUrl??''} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,imageUrl:event.target.value}))}/>
+    <Field id="catalog-category-order" label="ترتيب العرض" type="number" min="0" value={String(categoryDraft.sortOrder)} onChange={(event:ChangeEvent<HTMLInputElement>)=>setCategoryDraft(value=>({...value,sortOrder:Number(event.target.value)}))}/>
     {categoryMutation.isError?<p className={styles.error}>{apiMessage(categoryMutation.error)}</p>:null}
     <Button type="submit" loading={categoryMutation.isPending}>حفظ التصنيف</Button>
    </form>
   </Dialog>
   <Dialog open={branchOpen} onOpenChange={setBranchOpen} title={editingBranch?'تعديل فرع':'إضافة فرع'}>
    <form className={styles.form} onSubmit={submitBranch}>
-    <Field id="catalog-branch-name" label="اسم الفرع" value={branchDraft.name} onChange={event=>setBranchDraft(value=>({...value,name:event.target.value}))} required/>
-    <Field id="catalog-branch-address" label="العنوان" value={branchDraft.address} onChange={event=>setBranchDraft(value=>({...value,address:event.target.value}))} required/>
-    <label className={styles.checkField}><input type="checkbox" checked={branchDraft.deliveryEnabled} onChange={event=>setBranchDraft(value=>({...value,deliveryEnabled:event.target.checked}))}/> تفعيل التوصيل للفرع</label>
+    <Field id="catalog-branch-name" label="اسم الفرع" value={branchDraft.name} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBranchDraft(value=>({...value,name:event.target.value}))} required/>
+    <Field id="catalog-branch-address" label="العنوان" value={branchDraft.address} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBranchDraft(value=>({...value,address:event.target.value}))} required/>
+    <label className={styles.checkField}><input type="checkbox" checked={branchDraft.deliveryEnabled} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBranchDraft(value=>({...value,deliveryEnabled:event.target.checked}))}/> تفعيل التوصيل للفرع</label>
     {branchMutation.isError?<p className={styles.error}>{apiMessage(branchMutation.error)}</p>:null}
     <Button type="submit" loading={branchMutation.isPending}>حفظ الفرع</Button>
    </form>
