@@ -55,3 +55,10 @@
 | At widths of 1280px and above, open order details in a persistent side panel using the `selected` URL parameter; below that width, navigate to the standalone detail route. | Force a side panel at every width or replace the current detail route. | Keeps the list visible on desktop while preserving a readable mobile workflow and shareable URLs. | 2026-12-31 |
 | Render status counts and the sidebar new-order count using existing `GET /orders?limit=1` responses and `meta.total`. | Invent aggregate endpoints or calculate totals from the current page. | Uses only the existing API and never presents a page-local count as a global total. | 2026-12-31 |
 | Parse the address snapshot using the exact object persisted by checkout and show batch allocation data from the existing order detail response. | Keep address as opaque JSON or infer missing address fields. | The backend checkout service and Prisma relation confirm the stored field names and allocation includes. | 2026-12-31 |
+
+
+## P1 accessibility follow-up
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Use `#006B5B` for the visible keyboard focus indicator instead of the lighter turquoise token. | Keep the original token for brand consistency. | The original measured below 3:1 against the light surfaces; the replacement measures above 6:1. | 2026-12-31 |
