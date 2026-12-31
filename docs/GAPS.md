@@ -24,6 +24,6 @@
 
 ## P5
 
-- The returns desk reads `RETURNING` orders and their verified detail contracts. Receiving and inspection actions are intentionally withheld pending BE-4.
-- Both backend return handlers currently require an active on-duty `UserBranch` assignment even when the actor has `COMPANY_OWNER` and `PROCESS_DELIVERY_RETURNS`. The owner session contract exposes all-branch scope with an empty branch list, so the owner workflow can be rejected despite having the permission.
-- See `BACKEND-PROPOSALS.md` for BE-4. Do not represent return processing as operational until the backend change is approved, merged, deployed, and verified.
+- The returns desk reads `RETURNING` orders, allows authorized users to receive returned deliveries, and inspect every allocation with a damaged quantity.
+- Backend BE-4 is merged in `pharmacy-backend` main (PR #34, commit `f01c75a88d0d2c4384d88af059c70f3bf1989750`): COMPANY_OWNER can receive and inspect returns across branches without a UserBranch assignment; all other roles retain active on-duty assignment checks.
+- Production deployment and live production return processing have not been verified. Do not claim the workflow is live until the backend deployment is confirmed.
