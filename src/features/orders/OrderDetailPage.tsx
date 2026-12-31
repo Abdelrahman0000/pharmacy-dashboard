@@ -23,7 +23,7 @@ export function OrderDetailPage(){
  const query=useQuery({queryKey:['orders','detail',orderId],queryFn:()=>getOrder(orderId),enabled:Number.isInteger(orderId)&&orderId>0,retry:false})
  const mutation=useMutation({
   mutationFn:()=>confirm==='prepare'?startPreparation(orderId):confirm==='ready'?markOrderReady(orderId):Promise.reject(new Error('No order action selected')),
-  onSuccess:async()=>{setConfirm(null);await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})]},
+  onSuccess:async()=>{setConfirm(null);await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])},
   onError:()=>setConfirm(null)
  })
  if(!Number.isInteger(orderId)||orderId<1)return <ErrorState title="رقم طلب غير صالح" description="رابط الطلب لا يحتوي على رقم صحيح." onRetry={()=>navigate('/orders')}/>
