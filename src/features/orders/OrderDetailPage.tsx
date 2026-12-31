@@ -122,7 +122,8 @@ export function OrderDetailPage(){
      </div>:null}
      {trip.status==='IN_PROGRESS'&&(delivery.status==='FAILED'||delivery.status==='DELIVERED'&&(order.paymentMethod!=='CASH_ON_DELIVERY'||order.paymentStatus==='COLLECTED'))?<div className={styles.actions}><Button variant="secondary" onClick={()=>setDriverAction('return')}>العودة إلى الفرع</Button><small>لا يمكن إنهاء العودة قبل إنهاء جميع طلبات الرحلة.</small></div>:null}
      {trip.status==='RETURNING'?<Button onClick={()=>setDriverAction('complete')}>إنهاء الرحلة</Button>:null}
-     {delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<Button onClick={()=>setDriverAction('collect')}>تسجيل تحصيل النقد</Button>:null}
+     {trip.status==='IN_PROGRESS'&&delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<Button onClick={()=>setDriverAction('collect')}>تسجيل تحصيل النقد</Button>:null}
+     {trip.status==='RETURNING'&&delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<p className={styles.error}>لم يتم تسجيل تحصيل النقد قبل عودة الرحلة. يلزم إجراء تسوية من الفرع.</p>:null}
      {driverMutation.isError?<p className={styles.error} role="alert">{apiMessage(driverMutation.error,'تعذر تنفيذ إجراء التوصيل. حدّث الطلب وتحقق من حالته.')}</p>:null}
      {driverMutation.isSuccess?<p className={styles.driverSuccess} role="status">تم تنفيذ الإجراء بنجاح وتحديث بيانات الطلب.</p>:null}
     </div>:null}
