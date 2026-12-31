@@ -216,3 +216,17 @@ Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171
 - Permission: `VIEW_BATCHES`.
 - Returns visible batch records with `id`, `productId`, `batchNumber`, `expiryDate`, and product details.
 - The response does not include branch inventory quantity or unreserved quantity. The dashboard cannot reliably filter the picker by selected-branch availability; the stock request service validates branch/batch/quantity on submission and approval.
+
+
+## Inventory movements
+
+Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`.
+
+### GET /inventory/movements
+
+- Authentication: Bearer token; permission: `VIEW_INVENTORY_MOVEMENTS`.
+- Query: optional `branchId`, `batchId`, `type` (`STOCK_IN | STOCK_OUT | STOCK_RETURN | SALE | DAMAGED | SALE_CANCEL | TRANSFER_IN | TRANSFER_OUT`), `startDate`, `endDate` (calendar dates in `YYYY-MM-DD`), `page` (default 1), `limit` (default 10, maximum 100).
+- Date boundaries are interpreted in `Africa/Cairo`; start date is inclusive and end date includes the whole calendar day.
+- Non-owner users are restricted to their active assigned branches. COMPANY_OWNER can view all branches. An out-of-scope branch filter returns HTTP 403.
+- Success: `{ data: StockMovement[], pagination: { total, page, limit, totalPages } }`.
+- Each row includes movement id, inventoryId, saleId, createdById, type, quantity, quantityBefore, quantityAfter, createdAt, and inventory.branch + inventory.batch + inventory.batch.product. The endpoint currently does not include the `createdBy` relation; the dashboard shows an explicit unavailable label instead of guessing the performer name.

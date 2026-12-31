@@ -37,3 +37,12 @@
 - Stock-in supports an existing batch or a new batch with product, batch number, expiry date, and quantity. Stock-out requires a batch and quantity. Approval and rejection are shown only when the session includes the corresponding permissions; rejection requires a reason.
 - The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
 - Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.
+
+
+## P7 — Ledger and notifications
+
+- The ledger is read-only and consumes the live `GET /inventory/movements` endpoint with branch, batch, movement type, date range, and pagination filters.
+- The backend response currently omits the `createdBy` relation and existing movement rows may have a null `createdById`; the dashboard does not infer a performer and displays "غير مسجل" when the name is unavailable.
+- The notification center uses `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, and `PATCH /notifications/read-all`. It refreshes the unread count every 30 seconds and updates cached count/list after read actions.
+- Known backend notification types are translated to Arabic. Unknown types display their original title/body and intentionally have no entity link, even if an orderId is present.
+- Browser runtime verification and screenshots at 390/820/1440 remain outstanding. No production notification mutation or stock mutation was performed.
