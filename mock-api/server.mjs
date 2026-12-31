@@ -148,7 +148,7 @@ const server=createServer(async(req,res)=>{
    if(order.delivery.status!=='PICKED_UP')return error(res,409,'OTP is unavailable')
    const nowValue=Date.now()
    const sent=order.delivery.otpSentAt?new Date(order.delivery.otpSentAt).getTime():0
-   if(nowValue-sent<60000)return error(res,429,'Please wait before requesting another OTP')
+   if(nowValue-sent<60000)return error(res,429,'Please wait '+Math.ceil((60000-(nowValue-sent))/1000)+' seconds before requesting a new OTP')
    order.delivery.otpSentAt=new Date().toISOString()
    return send(res,200,{orderId:order.id,orderNumber:order.orderNumber,resentAt:order.delivery.otpSentAt})
   }

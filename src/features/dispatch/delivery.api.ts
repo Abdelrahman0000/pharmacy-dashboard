@@ -1,5 +1,5 @@
 import {api} from '../../app/api'
-import {collectCashResponseSchema,completeTripResponseSchema,confirmDeliveryResponseSchema,driverMessageSchema,failDeliveryResponseSchema,resendOtpResponseSchema,returnTripResponseSchema,startTripResponseSchema,type DeliveryFailureReason} from './delivery.schema'
+import {collectCashResponseSchema,completeTripResponseSchema,confirmDeliveryResponseSchema,failDeliveryResponseSchema,resendOtpResponseSchema,returnTripResponseSchema,startTripResponseSchema,type DeliveryFailureReason} from './delivery.schema'
 export async function startTrip(tripId:number){const response=await api.patch('/delivery/trips/'+tripId+'/start');return startTripResponseSchema.parse(response.data)}
 export async function returnTrip(tripId:number){const response=await api.patch('/delivery/trips/'+tripId+'/return');return returnTripResponseSchema.parse(response.data)}
 export async function completeTrip(tripId:number){const response=await api.patch('/delivery/trips/'+tripId+'/complete');return completeTripResponseSchema.parse(response.data)}
