@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
@@ -19,14 +19,16 @@ export function DispatchPage(){
  const [selected,setSelected]=useState<number[]>([])
  const [driverId,setDriverId]=useState('')
  const [createdTrip,setCreatedTrip]=useState<number|null>(null)
+ useEffect(()=>{setSelected([]);setDriverId('');setCreatedTrip(null)},[branchId])
  const filters:OrderFilters={page:1,limit:100,status:'READY_FOR_DELIVERY',branchId}
  const orders=useQuery({queryKey:['dispatch','ready',{branchId}],queryFn:()=>getOrders(filters),enabled:branchId!==undefined,refetchInterval:20000,retry:false})
  const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>getEligibleDrivers(branchId!),enabled:branchId!==undefined,retry:false})
  const readyOrders=useMemo(()=>orders.data?.data??[],[orders.data])
  const mutation=useMutation({mutationFn:()=>createDeliveryTrip({branchId:branchId!,driverId:Number(driverId),orderIds:selected}),onSuccess:async trip=>{setCreatedTrip(trip.id);setSelected([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['dispatch']}),client.invalidateQueries({queryKey:['orders']})])}})
  const toggle=(id:number,checked:boolean)=>setSelected(current=>checked?[...current,id]:current.filter(value=>value!==id))
- const allSelected=readyOrders.length>0&&readyOrders.every(order=>selected.includes(order.id))
- const toggleAll=()=>setSelected(allSelected?[]:readyOrders.slice(0,10).map(order=>order.id))
+ const selectableOrders=readyOrders.slice(0,10)
+ const allSelected=selectableOrders.length>0&&selectableOrders.every(order=>selected.includes(order.id))
+ const toggleAll=()=>setSelected(allSelected?[]:selectableOrders.map(order=>order.id))
  const driverError=statusCode(drivers.error)
  const orderError=statusCode(orders.error)
  return <div className={styles.page}>
