@@ -111,6 +111,7 @@ const server=createServer(async(req,res)=>{
    return send(res,200,{message:'Trip marked as returning to branch',trip:{id:trip.id,status:trip.status}})
   }
   if(trip.status!=='RETURNING')return error(res,409,'Trip is not returning to branch')
+  if(trip.deliveries.some(stop=>{const order=orders.find(item=>item.id===stop.orderId);return stop.status==='DELIVERED'&&order?.paymentStatus!=='COLLECTED'}))return error(res,409,'Delivery requires cash collection')
   if(trip.deliveries.some(stop=>stop.status==='FAILED'))return error(res,409,'Failed deliveries require return inspection')
   trip.status='COMPLETED';trip.completedAt=new Date().toISOString();trip.deliveries.forEach(stop=>{const order=orders.find(item=>item.id===stop.orderId);if(order?.delivery.trip)order.delivery.trip.status='COMPLETED'})
   return send(res,200,{message:'Trip completed successfully',tripId:trip.id,status:trip.status,completedAt:trip.completedAt})
@@ -157,7 +158,8 @@ const server=createServer(async(req,res)=>{
    order.delivery.otpSentAt=new Date().toISOString()
    return send(res,200,{orderId:order.id,orderNumber:order.orderNumber,resentAt:order.delivery.otpSentAt})
   }
-  if(order.delivery.status!=='DELIVERED'||order.status!=='DELIVERED')return error(res,409,'Delivery must be completed before collecting cash')
+  if(order.delivery.status!=='DELIVERED'||order.status!=='DELIVERED')return error(res,409,'Order has not been delivered')
+  if(order.paymentMethod!=='CASH_ON_DELIVERY')return error(res,409,'Order does not use cash on delivery')
   if(order.paymentStatus==='COLLECTED')return error(res,409,'Payment has already been collected')
   order.paymentStatus='COLLECTED';order.delivery.cashCollectedAmount=order.totalAmount;order.delivery.cashCollectedAt=new Date().toISOString()
   return send(res,200,{message:'Cash collected successfully',amount:order.totalAmount,collectedAt:order.delivery.cashCollectedAt,orderId:order.id,paymentStatus:'COLLECTED'})
