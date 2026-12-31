@@ -16,7 +16,6 @@ import {approveStockRequest,createStockInRequest,createStockOutRequest,getStockB
 import type {StockRequest} from './stock-requests.schema'
 import styles from './StockRequestsPage.module.css'
 
-const statusLabels:Record<string,string>={PENDING:'قيد الانتظار',APPROVED:'معتمد',REJECTED:'مرفوض'}
 const typeLabels:Record<string,string>={STOCK_IN:'إضافة للمخزون',STOCK_OUT:'صرف من المخزون'}
 const formatDate=(value:string)=>new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(new Date(value))
 const statusCode=(error:unknown)=>error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined
@@ -61,7 +60,7 @@ export function StockRequestsPage(){
   {key:'requester',header:'مقدم الطلب',render:r=>r.requestedBy.name},
   {key:'created',header:'تاريخ الطلب',render:r=>formatDate(r.createdAt)},
   {key:'status',header:'الحالة',render:r=><StatusPill status={r.status}/>},
-  {key:'actions',header:'الإجراءات',render:r=>r.status==='PENDING'&&(canApprove||canReject)?<div className={styles.rowActions}>{canApprove?<Button size="sm" onClick={()=>{setSelected(r);setDialog('approve')}}>اعتماد</Button>:null}{canReject?<Button size="sm" variant="secondary" onClick={()=>{setSelected(r);setReason('');setDialog('reject')}}>رفض</Button>:null}</div>:<span>{r.processedBy?.name??'—'}</span>}
+  {key:'actions',header:'الإجراءات',render:r=>r.status==='PENDING'&&(canApprove||canReject)?<div className={styles.rowActions}>{canApprove?<Button onClick={()=>{setSelected(r);setDialog('approve')}}>اعتماد</Button>:null}{canReject?<Button variant="secondary" onClick={()=>{setSelected(r);setReason('');setDialog('reject')}}>رفض</Button>:null}</div>:<span>{r.processedBy?.name??'—'}</span>}
  ]
  const openCreate=()=>{setRequestType('STOCK_IN');setBatchMode('existing');setBatchId('');setProductId('');setDialog('create')}
  const totalPages=list.data?.pagination.totalPages??1
