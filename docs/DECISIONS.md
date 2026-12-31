@@ -37,3 +37,12 @@
 | Replace the icon-only narrow sidebar with a fixed, labeled bottom navigation at widths up to 760px; keep the full sidebar on larger screens. | Hide navigation labels in a 64px rail. | Preserves discoverability and usable touch targets on mobile without consuming the content width. | 2026-12-31 |
 | Build dispatch around the ready-orders queue, eligible-driver lookup, and atomic trip creation; keep the selected branch as shell state. | Simulate assignment locally or infer driver eligibility from order detail. | Backend eligibility and assignment are authoritative; the UI must not invent or cache eligibility. | 2026-12-31 |
 | Cap a dispatch selection at 10 unique orders and require a currently eligible driver before enabling creation. | Allow arbitrary batch sizes or optimistic assignment. | Mirrors the backend trip DTO and transaction rules. | 2026-12-31 |
+
+
+## P4b driver workflow
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Render driver actions only for the assigned DELIVERY_AGENT with an active on-duty branch assignment; show trip status read-only to everyone else. | Treat DELIVERY_AGENT as a role or show driver controls to managers. | Backend authorization requires job title, trip ownership, and on-duty assignment; the UI mirrors the same boundary. | 2026-12-31 |
+| Keep driver actions inside the existing order detail because the backend exposes no trip-list/detail read endpoint. | Add a fabricated trip history assembled from unrelated order pages. | Avoid implying data the API cannot provide. | 2026-12-31 |
+| Preserve the login token for delivery OTP 401 responses and clear it only for the auth guard's Unauthorized response. | Clear the session on every HTTP 401. | Invalid OTP is an action-level authorization failure, not proof that the login session expired. | 2026-12-31 |
