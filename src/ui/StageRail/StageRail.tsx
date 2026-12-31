@@ -1,6 +1,4 @@
 import styles from './StageRail.module.css'
-const stages = [{ key: 'PENDING', label: 'جديد' }, { key: 'PREPARING', label: 'قيد التجهيز' }, { key: 'READY_FOR_DELIVERY', label: 'جاهز للتوصيل' }, { key: 'OUT_FOR_DELIVERY', label: 'خرج للتوصيل' }, { key: 'DELIVERED', label: 'تم التسليم' }]
-export function StageRail({ status }: { status: string }) {
-  const current = stages.findIndex(stage => stage.key === status)
-  return <ol className={styles.rail} aria-label="مراحل الطلب">{stages.map((stage, index) => <li key={stage.key} aria-current={stage.key === status ? 'step' : undefined} className={index <= current ? styles.done : ''}><span>{index + 1}</span><small>{stage.label}</small></li>)}</ol>
-}
+const standard=[{key:'PENDING',label:'جديد'},{key:'PREPARING',label:'قيد التجهيز'},{key:'READY_FOR_DELIVERY',label:'جاهز للتوصيل'},{key:'OUT_FOR_DELIVERY',label:'خرج للتوصيل'},{key:'DELIVERED',label:'تم التسليم'}]
+const terminal:Record<string,{key:string;label:string}[]>={CANCELLED:[{key:'PENDING',label:'جديد'},{key:'PREPARING',label:'قيد التجهيز'},{key:'CANCELLED',label:'ملغي'}],CANCELLATION_REQUESTED:[{key:'PENDING',label:'جديد'},{key:'PREPARING',label:'قيد التجهيز'},{key:'CANCELLATION_REQUESTED',label:'طلب إلغاء'}],RETURNING:[...standard.slice(0,4),{key:'RETURNING',label:'مرتجع في الطريق'}]}
+export function StageRail({status}:{status:string}){const stages=terminal[status]??standard;const current=stages.findIndex(stage=>stage.key===status);return <ol className={styles.rail} aria-label="مراحل الطلب">{stages.map((stage,index)=><li key={stage.key} aria-current={stage.key===status?'step':undefined} className={index<=current?styles.done:''}><span>{index+1}</span><small>{stage.label}</small></li>)}</ol>}

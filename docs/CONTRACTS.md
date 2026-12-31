@@ -26,10 +26,42 @@
 - Dashboard validates each item with Zod and consumes only id and name.
 - The response is used to populate the branch selector for COMPANY_OWNER. Assigned staff use branches returned by GET /auth/session.
 
+## Orders
+
+### GET /orders
+
+- Permission: `VIEW_ORDERS`.
+- Query: optional `status` (OrderStatus), `branchId` (positive integer), `page` (default 1), `limit` (default 20, maximum 100).
+- Staff are restricted to active assigned branches by the backend. COMPANY_OWNER can access all branches. An out-of-scope branch filter returns HTTP 403.
+- Success: `{ "data": OrderListItem[], "meta": { "total": number, "page": number, "limit": number, "totalPages": number } }`.
+- Each list item contains id, orderNumber, status, service, paymentStatus, subtotal, deliveryFee, totalAmount, recipientName, recipientPhone, placedAt, prepareByAt, branch { id, name }, user { id, name, phone }, and _count { items }.
+- Decimal monetary values are serialized as decimal strings; dates are ISO timestamps.
+- Orders are sorted by placedAt descending, then id descending.
+
+### GET /orders/:id
+
+- Permission: `VIEW_ORDERS`.
+- Returns the order record with branch, customer, preparer, items and product snapshots, delivery/trip/driver summary, and chronological order events with actors.
+- A missing order or an order outside the user's branch scope returns HTTP 404 with a Nest-style message body.
+
+### PATCH /orders/:id/prepare
+
+- Permission: `MANAGE_ORDERS`.
+- No request body.
+- Only `PENDING` orders can transition to `PREPARING`; otherwise HTTP 409 with `Only PENDING orders can start preparation`.
+- Records the preparing employee and an order event.
+
+### PATCH /orders/:id/ready
+
+- Permission: `MANAGE_ORDERS`.
+- No request body.
+- Only `PREPARING` orders can transition to `READY_FOR_DELIVERY`; otherwise HTTP 409 with `Only PREPARING orders can be marked as ready`.
+- Creates the delivery record and an order event.
+
 ## Development-only mock
 
-- Mock routes: GET /branches, POST /auth/login, GET /auth/session.
-- The mock uses fictional staff accounts and tokens only. It never reads production credentials or data.
-- GET /branches returns an array of fictional branch records.
-- Invalid mock login: HTTP 400 with a Nest-style message body. Missing mock session token: HTTP 401.
+- The mock uses fictional accounts, tokens, customers, branches, products, and orders only. It never reads production credentials or data.
+- Routes: GET /branches, POST /auth/login, GET /auth/session, GET /orders, GET /orders/:id, PATCH /orders/:id/prepare, PATCH /orders/:id/ready.
+- The mock enforces the same role permissions, branch visibility, pagination, status filtering, 404 and 409 transition rules for the supported flows.
+- Mock monetary values are decimal strings and list responses use the backend `{ data, meta }` shape.
 - The mock is local development only and is not a production API contract.

@@ -8,10 +8,9 @@
 
 ## P2
 
-- The branch selector is wired to the selected branch locally. Feature-level branch-scoped data queries will consume this context in P3 and later.
 - Production authentication was not exercised with real credentials. Only the unauthenticated session endpoint response was observed; owner approval is required before any production login.
 
-## P0
+## P3
 
-- The supplied playbook PDF binary could not be committed through the available GitHub file-writing interface.
-- The owner has permanently decided that this repository has no automated tests or test runner. This is a decision, not a gap; compensating verification controls are recorded in DECISIONS.md.
+- Order detail intentionally presents the order's customer-facing address snapshot as an opaque API value; a structured address presentation is not assumed until its persisted JSON contract is confirmed.
+- Browser runtime verification and responsive screenshots for this phase remain outstanding owner verification evidence.

@@ -9,15 +9,27 @@ const accounts=[
 {email:'customer@pharmora.local',password:'Pharmora123',role:'CUSTOMER',permissions:[],branches:[],jobTitle:null}
 ]
 const sessions=new Map()
+const now=new Date()
+const date=(minutes)=>new Date(now.getTime()-minutes*60000).toISOString()
+const orders=[
+{id:92001,orderNumber:'PH-2026-009201',userId:1,branchId:91001,status:'PENDING',service:'STANDARD',paymentMethod:'CASH_ON_DELIVERY',paymentStatus:'PENDING',subtotal:'245.00',deliveryFee:'20.00',discountAmount:'0.00',totalAmount:'265.00',recipientName:'عميل تجريبي أول',recipientPhone:'01000092001',placedAt:date(35),prepareFromAt:date(20),prepareByAt:date(-25),preparingAt:null,readyAt:null,outForDeliveryAt:null,deliveredAt:null,customerNotes:'يرجى الاتصال قبل الوصول',preparedBy:null,items:[{id:1,productNameSnapshot:'منتج صيدلي تجريبي أ',quantity:2,unitPrice:'75.00',totalPrice:'150.00',product:{id:1,name:'منتج صيدلي تجريبي أ',barcode:'MOCK-92001'}},{id:2,productNameSnapshot:'منتج صيدلي تجريبي ب',quantity:1,unitPrice:'95.00',totalPrice:'95.00',product:{id:2,name:'منتج صيدلي تجريبي ب',barcode:null}}],delivery:null,events:[{id:1,type:'STATUS_CHANGED',fromValue:null,toValue:'PENDING',reason:'تم إنشاء الطلب',createdAt:date(35),actor:null}]},
+{id:92002,orderNumber:'PH-2026-009202',userId:2,branchId:91001,status:'PREPARING',service:'EXPRESS',paymentMethod:'CASH_ON_DELIVERY',paymentStatus:'PENDING',subtotal:'180.00',deliveryFee:'35.00',discountAmount:'0.00',totalAmount:'215.00',recipientName:'عميل تجريبي ثانٍ',recipientPhone:'01000092002',placedAt:date(90),prepareFromAt:date(80),prepareByAt:date(-5),preparingAt:date(60),readyAt:null,outForDeliveryAt:null,deliveredAt:null,customerNotes:null,preparedBy:{id:2,name:'موظف تجريبي'},items:[{id:3,productNameSnapshot:'منتج صيدلي تجريبي ج',quantity:3,unitPrice:'60.00',totalPrice:'180.00',product:{id:3,name:'منتج صيدلي تجريبي ج',barcode:'MOCK-92002'}}],delivery:null,events:[{id:2,type:'STATUS_CHANGED',fromValue:'PENDING',toValue:'PREPARING',reason:'بدأ تجهيز الطلب',createdAt:date(60),actor:{id:2,name:'موظف تجريبي'}}]},
+{id:92003,orderNumber:'PH-2026-009203',userId:3,branchId:91002,status:'READY_FOR_DELIVERY',service:'SCHEDULED',paymentMethod:'CASH_ON_DELIVERY',paymentStatus:'PENDING',subtotal:'320.00',deliveryFee:'25.00',discountAmount:'10.00',totalAmount:'335.00',recipientName:'عميل تجريبي ثالث',recipientPhone:'01000092003',placedAt:date(150),prepareFromAt:date(120),prepareByAt:date(20),preparingAt:date(110),readyAt:date(15),outForDeliveryAt:null,deliveredAt:null,customerNotes:'طلب مجدول تجريبي',preparedBy:{id:2,name:'موظف تجريبي'},items:[{id:4,productNameSnapshot:'منتج صيدلي تجريبي د',quantity:2,unitPrice:'160.00',totalPrice:'320.00',product:{id:4,name:'منتج صيدلي تجريبي د',barcode:null}}],delivery:{id:1,status:'WAITING_DRIVER',pickedUpAt:null,completedAt:null,confirmedAt:null,confirmationMethod:null,cashCollectedAmount:null,cashCollectedAt:null,failureReason:null,failureNotes:null,failedAt:null,returnedAt:null,trip:null},events:[{id:3,type:'STATUS_CHANGED',fromValue:'PREPARING',toValue:'READY_FOR_DELIVERY',reason:'اكتمل تجهيز الطلب',createdAt:date(15),actor:{id:2,name:'موظف تجريبي'}}]}
+]
+const statuses=['PENDING','PREPARING','READY_FOR_DELIVERY','OUT_FOR_DELIVERY','CANCELLATION_REQUESTED','RETURNING','DELIVERED','CANCELLED']
 function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
+function error(res,status,message){return send(res,status,{statusCode:status,message})}
+function listOrder(order){return {id:order.id,orderNumber:order.orderNumber,status:order.status,service:order.service,paymentStatus:order.paymentStatus,subtotal:order.subtotal,deliveryFee:order.deliveryFee,totalAmount:order.totalAmount,recipientName:order.recipientName,recipientPhone:order.recipientPhone,placedAt:order.placedAt,prepareByAt:order.prepareByAt,branch:branches.find(branch=>branch.id===order.branchId),user:{id:order.userId,name:'عميل تجريبي',phone:order.recipientPhone},_count:{items:order.items.length}}}
+function detailOrder(order){return {...order,id:order.id,branch:{...branches.find(branch=>branch.id===order.branchId),address:'عنوان تجريبي'},user:{id:order.userId,name:'عميل تجريبي',email:'customer'+order.userId+'@pharmora.local',phone:order.recipientPhone},events:order.events.map(event=>({...event,actor:event.actor?{...event.actor,phone:null}:null}))}}
+function hasBranch(account,branchId){return account.role==='COMPANY_OWNER'||account.branches.some(branch=>branch.id===branchId)}
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url||'/', 'http://127.0.0.1')
  if(req.method==='GET'&&url.pathname==='/branches')return send(res,200,branches)
  if(req.method==='POST'&&url.pathname==='/auth/login'){
   let body
-  try{body=await new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw))}catch{reject(new Error('Invalid JSON'))}})})}catch{return send(res,400,{statusCode:400,message:'Invalid request body'})}
+  try{body=await new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw))}catch{reject(new Error('Invalid JSON'))}})})}catch{return error(res,400,'Invalid request body')}
   const account=accounts.find(item=>item.email===String(body.email||'').trim().toLowerCase()&&item.password===body.password)
-  if(!account)return send(res,400,{statusCode:400,message:'Invalid email or password'})
+  if(!account)return error(res,400,'Invalid email or password')
   const accessToken='mock-'+account.role.toLowerCase()+'-token'
   sessions.set(accessToken,account)
   const index=accounts.indexOf(account)+1
@@ -26,10 +38,45 @@ const server=createServer(async(req,res)=>{
  if(req.method==='GET'&&url.pathname==='/auth/session'){
   const token=req.headers.authorization?.replace(/^Bearer\s+/i,'')
   const account=sessions.get(token)
-  if(!account)return send(res,401,{statusCode:401,message:'Unauthorized'})
+  if(!account)return error(res,401,'Unauthorized')
   const index=accounts.indexOf(account)+1
   return send(res,200,{user:{id:index,name:account.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':'مستخدم تجريبي',email:account.email,phone:null},role:{name:account.role},permissions:account.permissions,branchScope:account.role==='COMPANY_OWNER'?'ALL':'ASSIGNED',branches:account.branches.map(branch=>({...branch,isOnDuty:true})),jobTitle:account.jobTitle})
  }
- return send(res,404,{statusCode:404,message:'Mock route not found'})
+ if(url.pathname==='/orders'&&req.method==='GET'){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('VIEW_ORDERS'))return error(res,403,'Forbidden resource')
+  const page=Number(url.searchParams.get('page')||1)
+  const limit=Number(url.searchParams.get('limit')||20)
+  const branchId=url.searchParams.has('branchId')?Number(url.searchParams.get('branchId')):undefined
+  const status=url.searchParams.get('status')||undefined
+  if(!Number.isInteger(page)||page<1||!Number.isInteger(limit)||limit<1||limit>100||branchId!==undefined&&(!Number.isInteger(branchId)||branchId<1)||status&&!statuses.includes(status))return error(res,400,'Validation failed')
+  if(branchId!==undefined&&!hasBranch(account,branchId))return error(res,403,'You are not allowed to access this branch')
+  const filtered=orders.filter(order=>(account.role==='COMPANY_OWNER'||account.branches.some(branch=>branch.id===order.branchId))&&(!branchId||order.branchId===branchId)&&(!status||order.status===status)).sort((a,b)=>b.placedAt.localeCompare(a.placedAt)||b.id-a.id)
+  const start=(page-1)*limit
+  return send(res,200,{data:filtered.slice(start,start+limit).map(listOrder),meta:{total:filtered.length,page,limit,totalPages:Math.ceil(filtered.length/limit)}})
+ }
+ const orderMatch=url.pathname.match(/^\/orders\/(\d+)(?:\/(prepare|ready))?$/)
+ if(orderMatch){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('VIEW_ORDERS'))return error(res,403,'Forbidden resource')
+  const order=orders.find(item=>item.id===Number(orderMatch[1]))
+  if(!order||!hasBranch(account,order.branchId))return error(res,404,'Order not found')
+  if(req.method==='GET'&&!orderMatch[2])return send(res,200,detailOrder(order))
+  if(req.method==='PATCH'&&orderMatch[2]){
+   if(!account.permissions.includes('MANAGE_ORDERS'))return error(res,403,'Forbidden resource')
+   if(orderMatch[2]==='prepare'){
+    if(order.status!=='PENDING')return error(res,409,'Only PENDING orders can start preparation')
+    order.status='PREPARING';order.preparingAt=new Date().toISOString();order.preparedBy={id:2,name:'موظف تجريبي'}
+   }else{
+    if(order.status!=='PREPARING')return error(res,409,'Only PREPARING orders can be marked as ready')
+    order.status='READY_FOR_DELIVERY';order.readyAt=new Date().toISOString();order.delivery={id:order.id,status:'WAITING_DRIVER',pickedUpAt:null,completedAt:null,confirmedAt:null,confirmationMethod:null,cashCollectedAmount:null,cashCollectedAt:null,failureReason:null,failureNotes:null,failedAt:null,returnedAt:null,trip:null}
+   }
+   order.events.push({id:100+order.events.length,type:'STATUS_CHANGED',fromValue:orderMatch[2]==='prepare'?'PENDING':'PREPARING',toValue:order.status,reason:orderMatch[2]==='prepare'?'بدأ تجهيز الطلب':'اكتمل تجهيز الطلب',createdAt:new Date().toISOString(),actor:{id:2,name:'موظف تجريبي'}})
+   return send(res,200,{id:order.id,status:order.status})
+  }
+ }
+ return error(res,404,'Mock route not found')
 })
 server.listen(port,'127.0.0.1',()=>process.stdout.write('DEV-ONLY FICTIONAL DATA — mock API listening on http://127.0.0.1:'+port+'\n'))

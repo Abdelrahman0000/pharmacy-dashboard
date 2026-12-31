@@ -5,7 +5,7 @@
 | Decision | Alternatives | Reason | Date |
 | --- | --- | --- | --- |
 | Initialize the empty repository with one README-only commit on `main`, then develop on `chore/bootstrap`. | Create the first full implementation commit on `main`; use an unrelated orphan branch. | Keeps `main` limited to repository initialization and makes the P0 work reviewable as a pull request. | 2026-12-31 |
-| Mock `GET /branches` returns a small fictional `data` array. | Copy a production response. | P0 requires a development-only endpoint and forbids real user or production data. This mock response is not a backend contract. | 2026-12-31 |
+| Mock `GET /branches` returns a small fictional array. | Copy a production response. | P0 requires a development-only endpoint and forbids real user or production data. This mock response is not a backend contract. | 2026-12-31 |
 | No automated tests. Owner decision. Compensating controls: TypeScript strict, ESLint, check-tokens, production build in CI, Zod validation of API responses at the boundary, faithful mock responses, and a manual owner checklist per phase. | Automated test suites and a test runner. | Final, permanent owner decision; absence is intentional and is not a phase gap. | 2026-12-31 |
 | Replace test-based acceptance evidence with CI typecheck, lint, token-check and build results, screenshots at 390/820/1440 from mock-api, and the completed owner checklist. | Automated test reports as phase evidence. | Owner amendment to the execution workflow. | 2026-12-31 |
 
@@ -21,3 +21,11 @@
 | --- | --- | --- | --- |
 | Store the access token in sessionStorage and validate the server session on app load. | Persistent localStorage or trusting the login response as the full session. | Limits token persistence to the current browser session and uses the authoritative BE-1 session contract. | 2026-12-31 |
 | Reject CUSTOMER at the Zod session boundary; authorize navigation with permission codes returned by the API. | Hardcoded role IDs or client-side role assumptions. | Matches the backend contract and owner role policy. | 2026-12-31 |
+
+## P3 orders
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Keep the selected branch in an AppShell context and include it in the orders query key and API filter. | Global mutable state or an independent branch selector in each feature. | The selected branch is a shell-level choice shared by work queues and detail navigation; the backend remains authoritative for branch authorization. | 2026-12-31 |
+| Validate list, detail, and mutation responses with Zod at the API boundary and preserve decimal money values as strings or numbers without coercing the response. | Trust inferred TypeScript types or silently normalize malformed responses. | Enforces the approved response-contract-first workflow and makes API drift visible. | 2026-12-31 |
+| Poll the orders list every 20 seconds and invalidate list/detail queries after successful status transitions. | WebSockets or optimistic status updates. | Matches the approved polling architecture and avoids showing a transition before the backend confirms it. | 2026-12-31 |
