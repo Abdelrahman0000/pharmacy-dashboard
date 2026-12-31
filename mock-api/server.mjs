@@ -13,10 +13,10 @@ const sessions=new Map()
 const trips=[]
 let nextTripId=93001
 async function readJson(req){return new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw||'{}'))}catch{reject(new Error('Invalid JSON'))}})})}
-function signedIn(req){return sessions.get(req.headers.authorization?.replace(/^Bearer\\s+/i,''))}
+function signedIn(req){return sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))}
 function userIdFor(account){return accounts.indexOf(account)+1}
 function driverEligible(account,branchId){return account.role==='EMPLOYEE'&&account.jobTitle?.name==='DELIVERY_AGENT'&&account.branches.some(branch=>branch.id===branchId)&&!trips.some(trip=>trip.driverId===userIdFor(account)&&['PLANNED','IN_PROGRESS','RETURNING'].includes(trip.status))}
-function addOrderEvent(order,fromValue,toValue,reason,actor){order.events.push({id:100+order.events.length,type:'STATUS_CHANGED',fromValue,toValue,reason,createdAt:new Date().toISOString(),actor:{id:actor.id,name:actor.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':actor.role==='EMPLOYEE'?'مندوب تجريبي':'مدير فرع تجريبي'}})}
+function addOrderEvent(order,fromValue,toValue,reason,actor){order.events.push({id:100+order.events.length,type:'STATUS_CHANGED',fromValue,toValue,reason,createdAt:new Date().toISOString(),actor:{id:userIdFor(actor),name:actor.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':actor.role==='EMPLOYEE'?'مندوب تجريبي':'مدير فرع تجريبي'}})}
 const now=new Date()
 const date=(minutes)=>new Date(now.getTime()-minutes*60000).toISOString()
 const orders=[
@@ -85,7 +85,7 @@ const server=createServer(async(req,res)=>{
   trips.push(trip)
   return send(res,201,trip)
  }
- const tripMatch=url.pathname.match(/^\\/delivery\\/trips\\/(\\d+)\\/(start|return|complete)$/)
+ const tripMatch=url.pathname.match(/^\/delivery\/trips\/(\d+)\/(start|return|complete)$/)
  if(req.method==='PATCH'&&tripMatch){
   const account=signedIn(req)
   if(!account)return error(res,401,'Unauthorized')
@@ -112,7 +112,7 @@ const server=createServer(async(req,res)=>{
   trip.status='COMPLETED';trip.completedAt=new Date().toISOString();trip.deliveries.forEach(stop=>{const order=orders.find(item=>item.id===stop.orderId);if(order?.delivery.trip)order.delivery.trip.status='COMPLETED'})
   return send(res,200,{message:'Trip completed successfully',tripId:trip.id,status:trip.status,completedAt:trip.completedAt})
  }
- const deliveryMatch=url.pathname.match(/^\\/delivery\\/orders\\/(\\d+)\\/(confirm|fail|resend-otp|collect-cash)$/)
+ const deliveryMatch=url.pathname.match(/^\/delivery\/orders\/(\d+)\/(confirm|fail|resend-otp|collect-cash)$/)
  if(req.method==='PATCH'&&deliveryMatch){
   const account=signedIn(req)
   if(!account)return error(res,401,'Unauthorized')
