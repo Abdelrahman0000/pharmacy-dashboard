@@ -30,3 +30,10 @@
 - The returns desk reads `RETURNING` orders, allows authorized users to receive returned deliveries, and inspect every allocation with a damaged quantity.
 - Backend BE-4 is merged in `pharmacy-backend` main (PR #34, commit `f01c75a88d0d2c4384d88af059c70f3bf1989750`): COMPANY_OWNER can receive and inspect returns across branches without a UserBranch assignment; all other roles retain active on-duty assignment checks.
 - Production deployment and live production return processing have not been verified. Do not claim the workflow is live until the backend deployment is confirmed.
+
+## P6
+
+- The stock-requests page uses the live inventory request, product, and batch endpoints. Request-list pagination is normalized from the backend's actual `pagination` field, not `meta`.
+- Stock-in supports an existing batch or a new batch with product, batch number, expiry date, and quantity. Stock-out requires a batch and quantity. Approval and rejection are shown only when the session includes the corresponding permissions; rejection requires a reason.
+- The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
+- Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.

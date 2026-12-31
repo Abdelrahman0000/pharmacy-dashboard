@@ -168,3 +168,51 @@
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
 - No request body. Only a RETURNING trip can be completed; delivered cash-on-delivery orders must have their payment collected, and failed deliveries must pass return inspection first.
+\n
+## Stock requests
+
+Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171ca4ad9d81f`.
+
+### GET /inventory/requests
+
+- Authentication: Bearer token; permission: `VIEW_STOCK_REQUESTS`.
+- Query: optional `branchId` (positive integer), `status` (`PENDING | APPROVED | REJECTED`), `type` (`STOCK_IN | STOCK_OUT`), `page` (default 1), `limit` (default 10, maximum 100).
+- Staff are scoped to their active assigned branches. COMPANY_OWNER may view all branches. An out-of-scope branch filter returns HTTP 403.
+- Success: `{ data: StockRequest[], pagination: { total, page, limit, totalPages } }`. The actual field is `pagination`, not `meta`.
+- Each request includes branch, batch with product, product, requester, and nullable processor summaries.
+
+### POST /inventory/stock-in
+
+- Permission: `CREATE_STOCK_IN_REQUEST`.
+- Request: `{ branchId: number, quantity: number, batchId?: number }` OR `{ branchId: number, quantity: number, productId: number, batchNumber: string, expiryDate: "YYYY-MM-DD" }`.
+- Exactly one batch form must be provided. New-batch details must be complete; expiry date must be in the future and the product must be active and available in the branch.
+- Creates a `PENDING` request. Inventory is changed only after approval.
+
+### POST /inventory/stock-out
+
+- Permission: `CREATE_STOCK_OUT_REQUEST`.
+- Request: `{ branchId: number, batchId: number, quantity: number }`.
+- Creates a `PENDING` request. Approval performs the stock deduction; insufficient unreserved stock is rejected by the backend.
+
+### POST /inventory/requests/:id/approve
+
+- Permission: `APPROVE_STOCK_REQUESTS`.
+- No request body. Only a pending request can be approved; repeated or stale approval returns HTTP 409.
+- Approval performs the corresponding stock-in or stock-out transaction and creates the inventory movement. The UI must refresh the request list after success.
+
+### POST /inventory/requests/:id/reject
+
+- Permission: `REJECT_STOCK_REQUESTS`.
+- Request: `{ reason: string }`, required non-empty text.
+- Only a pending request can be rejected; repeated or stale rejection returns HTTP 409.
+
+### GET /products/all
+
+- Permission: `VIEW_ALL_PRODUCTS`.
+- Returns an array of staff product records including `id`, `name`, `isActive`, and product attributes. The endpoint has no search query; the dashboard filters the returned list locally.
+
+### GET /batches
+
+- Permission: `VIEW_BATCHES`.
+- Returns visible batch records with `id`, `productId`, `batchNumber`, `expiryDate`, and product details.
+- The response does not include branch inventory quantity or unreserved quantity. The dashboard cannot reliably filter the picker by selected-branch availability; the stock request service validates branch/batch/quantity on submission and approval.
