@@ -46,3 +46,10 @@
 | Render driver actions only for the assigned DELIVERY_AGENT with an active on-duty branch assignment; show trip status read-only to everyone else. | Treat DELIVERY_AGENT as a role or show driver controls to managers. | Backend authorization requires job title, trip ownership, and on-duty assignment; the UI mirrors the same boundary. | 2026-12-31 |
 | Keep driver actions inside the existing order detail because the backend exposes no trip-list/detail read endpoint. | Add a fabricated trip history assembled from unrelated order pages. | Avoid implying data the API cannot provide. | 2026-12-31 |
 | Preserve the login token for delivery OTP 401 responses and clear it only for the auth guard's Unauthorized response. | Clear the session on every HTTP 401. | Invalid OTP is an action-level authorization failure, not proof that the login session expired. | 2026-12-31 |
+
+
+## P1 accessibility follow-up
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Use `#006B5B` for the visible keyboard focus indicator instead of the lighter turquoise token. | Keep the original token for brand consistency. | The original measured below 3:1 against the light surfaces; the replacement measures above 6:1. | 2026-12-31 |
