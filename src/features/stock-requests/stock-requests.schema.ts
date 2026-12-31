@@ -1,0 +1,6 @@
+import {z} from 'zod'
+export const stockRequestSchema=z.object({id:z.number().int(),branchId:z.number().int(),type:z.enum(['STOCK_IN','STOCK_OUT']),status:z.enum(['PENDING','APPROVED','REJECTED']),quantity:z.number().int(),createdAt:z.string(),branch:z.object({id:z.number().int(),name:z.string()}),requestedBy:z.object({id:z.number().int(),name:z.string()}),batch:z.object({id:z.number().int(),batchNumber:z.string(),product:z.object({name:z.string()})}).nullable().optional(),product:z.object({name:z.string()}).nullable().optional(),processedBy:z.object({id:z.number().int(),name:z.string()}).nullable().optional()}).passthrough()
+export const stockRequestsPageSchema=z.object({data:z.array(stockRequestSchema),pagination:z.object({total:z.number(),page:z.number(),limit:z.number(),totalPages:z.number()})})
+export const productsSchema=z.array(z.object({id:z.number(),name:z.string(),manufacturer:z.string().optional(),barcode:z.string().nullable().optional()}).passthrough())
+export const batchesSchema=z.array(z.object({id:z.number(),productId:z.number(),batchNumber:z.string(),expiryDate:z.string(),product:z.object({name:z.string()})}).passthrough())
+export type StockRequest=z.infer<typeof stockRequestSchema>
