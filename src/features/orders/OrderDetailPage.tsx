@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,type ChangeEvent,type FormEvent} from 'react'
 import {useNavigate,useParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
@@ -36,7 +36,7 @@ export function OrderDetailPage(){
   onSuccess:async()=>{setConfirm(null);await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])},
   onError:()=>setConfirm(null)
  })
- const driverMutation=useMutation({
+ const driverMutation=useMutation<unknown,Error,DriverAction>({
   mutationFn:(action:DriverAction)=>{
    const tripId=query.data?.delivery?.trip?.id
    if(!query.data?.delivery?.trip||!tripId)throw new Error('لا توجد رحلة مرتبطة بهذا الطلب')
@@ -116,8 +116,8 @@ export function OrderDetailPage(){
      <h3>إجراءات مندوب التوصيل</h3>
      {trip.status==='PLANNED'?<Button onClick={()=>setDriverAction('start')}>بدء الرحلة</Button>:null}
      {trip.status==='IN_PROGRESS'&&delivery.status==='PICKED_UP'?<div className={styles.driverForms}>
-      <form onSubmit={event=>{event.preventDefault();driverMutation.mutate('confirm')}}><Field id="delivery-otp" label="رمز تأكيد التسليم" value={otp} onChange={event=>setOtp(event.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required help="أدخل الرمز الذي وصل إلى العميل عبر البريد الإلكتروني."/><Button disabled={driverMutation.isPending||otp.length!==6}>تأكيد التسليم</Button></form>
-      <form onSubmit={event=>{event.preventDefault();driverMutation.mutate('fail')}}><label className={styles.formLabel} htmlFor="delivery-failure-reason">سبب تعذر التسليم</label><select id="delivery-failure-reason" value={failureReason} onChange={event=>setFailureReason(event.target.value as DeliveryFailureReason)}>{deliveryFailureReasons.map(reason=><option key={reason} value={reason}>{failureLabels[reason]}</option>)}</select><Field as="textarea" id="delivery-failure-notes" label="ملاحظات إضافية" value={failureNotes} onChange={event=>setFailureNotes(event.target.value)} maxLength={500}/><Button variant="danger" disabled={driverMutation.isPending}>تسجيل فشل التسليم</Button></form>
+      <form onSubmit={(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();driverMutation.mutate('confirm')}}><Field id="delivery-otp" label="رمز تأكيد التسليم" value={otp} onChange={(event:ChangeEvent<HTMLInputElement>)=>setOtp(event.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required help="أدخل الرمز الذي وصل إلى العميل عبر البريد الإلكتروني."/><Button disabled={driverMutation.isPending||otp.length!==6}>تأكيد التسليم</Button></form>
+      <form onSubmit={(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();driverMutation.mutate('fail')}}><label className={styles.formLabel} htmlFor="delivery-failure-reason">سبب تعذر التسليم</label><select id="delivery-failure-reason" value={failureReason} onChange={(event:ChangeEvent<HTMLSelectElement>)=>setFailureReason(event.target.value as DeliveryFailureReason)}>{deliveryFailureReasons.map(reason=><option key={reason} value={reason}>{failureLabels[reason]}</option>)}</select><Field as="textarea" id="delivery-failure-notes" label="ملاحظات إضافية" value={failureNotes} onChange={(event:ChangeEvent<HTMLTextAreaElement>)=>setFailureNotes(event.target.value)} maxLength={500}/><Button variant="danger" disabled={driverMutation.isPending}>تسجيل فشل التسليم</Button></form>
       <Button variant="secondary" onClick={()=>driverMutation.mutate('resend')} disabled={driverMutation.isPending}>إعادة إرسال رمز التأكيد</Button>
      </div>:null}
      {trip.status==='IN_PROGRESS'&&(delivery.status==='FAILED'||delivery.status==='DELIVERED'&&(order.paymentMethod!=='CASH_ON_DELIVERY'||order.paymentStatus==='COLLECTED'))?<div className={styles.actions}><Button variant="secondary" onClick={()=>setDriverAction('return')}>العودة إلى الفرع</Button><small>لا يمكن إنهاء العودة قبل إنهاء جميع طلبات الرحلة.</small></div>:null}
