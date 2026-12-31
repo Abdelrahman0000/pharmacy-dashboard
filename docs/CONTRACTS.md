@@ -168,3 +168,27 @@
 
 - Authentication: Bearer token; assigned active DELIVERY_AGENT only.
 - No request body. Only a RETURNING trip can be completed; delivered cash-on-delivery orders must have their payment collected, and failed deliveries must pass return inspection first.
+
+
+## Stock requests (P6)
+
+### GET /inventory/requests
+- Permission: VIEW_STOCK_REQUESTS.
+- Query: optional branchId, status (PENDING, APPROVED, REJECTED), type (STOCK_IN, STOCK_OUT), page (default 1), limit (default 10, maximum 100).
+- Success: { data: StockRequest[], pagination: { total, page, limit, totalPages } }. Staff are restricted to assigned active branches; COMPANY_OWNER can view all branches.
+
+### POST /inventory/stock-in
+- Permission: CREATE_STOCK_IN_REQUEST.
+- Request: { branchId, quantity, batchId } for an existing batch OR { branchId, quantity, productId, batchNumber, expiryDate } for a new batch. expiryDate is YYYY-MM-DD. Creates PENDING only; inventory changes on approval.
+
+### POST /inventory/stock-out
+- Permission: CREATE_STOCK_OUT_REQUEST.
+- Request: { branchId, batchId, quantity }. Creates PENDING only; inventory changes on approval.
+
+### POST /inventory/requests/:id/approve
+- Permission: APPROVE_STOCK_REQUESTS. No body. Only PENDING requests can be approved; approval posts the movement and updates stock.
+
+### POST /inventory/requests/:id/reject
+- Permission: REJECT_STOCK_REQUESTS. Request: { reason: string }; non-whitespace reason required. Only PENDING requests can be rejected.
+
+- Product options use GET /products/all (VIEW_ALL_PRODUCTS); batch options use GET /batches (VIEW_BATCHES). Product search is client-side. The current API has no stock-balance read endpoint, so the dashboard must not display an available-quantity figure.
