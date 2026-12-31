@@ -111,6 +111,8 @@ export function OrderDetailPage(){
      <div className={styles.item}><span>حالة التوصيل</span><strong>{deliveryStatusLabel(delivery.status)}</strong></div>
      <div className={styles.item}><span>مندوب التوصيل</span><strong>{trip?.driver.name??'لم يتم تعيين مندوب'}</strong></div>
      <div className={styles.item}><span>حالة الرحلة</span><strong>{trip?tripStatusLabel(trip.status):'لم تبدأ'}</strong></div>
+     {delivery.cashCollectedAmount!==null?<div className={styles.item}><span>المبلغ المحصّل</span><strong>{formatMoney(delivery.cashCollectedAmount)}</strong></div>:null}
+     {delivery.cashCollectedAt?<div className={styles.item}><span>وقت التحصيل</span><strong>{formatDate(delivery.cashCollectedAt)}</strong></div>:null}
     </div>:<p>لم يتم إنشاء سجل توصيل لهذا الطلب بعد.</p>}
     {isAssignedDriver&&delivery&&trip?<div className={styles.driverPanel}>
      <h3>إجراءات مندوب التوصيل</h3>
@@ -126,7 +128,7 @@ export function OrderDetailPage(){
      {trip.status==='RETURNING'&&delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<p className={styles.error}>لم يتم تسجيل تحصيل النقد قبل عودة الرحلة. يلزم إجراء تسوية من الفرع.</p>:null}
      {driverMutation.isError?<p className={styles.error} role="alert">{apiMessage(driverMutation.error,'تعذر تنفيذ إجراء التوصيل. حدّث الطلب وتحقق من حالته.')}</p>:null}
      {driverMutation.isSuccess?<p className={styles.driverSuccess} role="status">تم تنفيذ الإجراء بنجاح وتحديث بيانات الطلب.</p>:null}
-    </div>:null}
+    </div>:delivery&&trip?<div className={styles.readOnly} role="note">حالة الرحلة معروضة للمتابعة فقط. إجراءات بدء الرحلة والتسليم والعودة متاحة للمندوب المسند إلى الرحلة فقط.</div>:null}
     {delivery?.failureReason?<p className={styles.error}>سبب فشل التوصيل: {failureLabels[delivery.failureReason as DeliveryFailureReason]??delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
    </section>
    <section className={styles.panel}>
