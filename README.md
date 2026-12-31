@@ -29,7 +29,7 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 
 ## Project structure
 
-- `src/`: application entry and future feature code.
+- `src/`: application entry, design tokens, reusable UI primitives, and the development-only `/__kit` component showcase.
 - `mock-api/`: development-only fictional API; never included in production build.
 - `scripts/`: repository quality checks.
 - `docs/`: local setup, API contracts, decisions, gaps, and ideas.
