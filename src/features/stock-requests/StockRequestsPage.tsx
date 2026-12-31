@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type FormEvent} from 'react'
+import {useEffect,useMemo,useState,type ChangeEvent,type FormEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {useSearchParams} from 'react-router-dom'
 import {apiMessage} from '../../app/api'
@@ -112,13 +112,13 @@ export function StockRequestsPage(){
     {requestType==='STOCK_IN'?<>
      <div className={styles.modeSwitch}><label><input type="radio" checked={stockInMode==='new'} onChange={()=>{setStockInMode('new');setBatchId('')}}/> دفعة جديدة</label><label><input type="radio" checked={stockInMode==='existing'} onChange={()=>{setStockInMode('existing');setProductId('')}}/> دفعة موجودة</label></div>
      {stockInMode==='new'?<>
-      <Field id="stock-product-search" label="بحث عن المنتج" value={productSearch} onChange={event=>setProductSearch(event.target.value)} placeholder="اكتب اسم المنتج"/>
+      <Field id="stock-product-search" label="بحث عن المنتج" value={productSearch} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductSearch(event.target.value)} placeholder="اكتب اسم المنتج"/>
       <label className={styles.filterField}><span>المنتج</span><select required value={productId} onChange={event=>setProductId(event.target.value)}><option value="">اختر المنتج</option>{productOptions.map(product=><option key={product.id} value={product.id}>{product.name}</option>)}</select></label>
-      <Field id="stock-batch-number" label="رقم التشغيلة" value={batchNumber} onChange={event=>setBatchNumber(event.target.value)} required/>
-      <Field id="stock-expiry-date" label="تاريخ الصلاحية" type="date" value={expiryDate} onChange={event=>setExpiryDate(event.target.value)} required/>
+      <Field id="stock-batch-number" label="رقم التشغيلة" value={batchNumber} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBatchNumber(event.target.value)} required/>
+      <Field id="stock-expiry-date" label="تاريخ الصلاحية" type="date" value={expiryDate} onChange={(event:ChangeEvent<HTMLInputElement>)=>setExpiryDate(event.target.value)} required/>
      </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} onChange={event=>setBatchId(event.target.value)}><option value="">اختر الدفعة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>}
     </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} onChange={event=>setBatchId(event.target.value)}><option value="">اختر الدفعة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>}
-    <Field id="stock-quantity" label="الكمية" type="number" min="1" step="1" value={quantity} onChange={event=>setQuantity(event.target.value)} required/>
+    <Field id="stock-quantity" label="الكمية" type="number" min="1" step="1" value={quantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setQuantity(event.target.value)} required/>
     {products.isError&&requestType==='STOCK_IN'?<p className={styles.error}>{apiMessage(products.error,'تعذر تحميل المنتجات.')}</p>:null}
     {batches.isError?<p className={styles.error}>{apiMessage(batches.error,'تعذر تحميل الدفعات.')}</p>:null}
     {createMutation.isError?<p className={styles.error} role="alert">{apiMessage(createMutation.error,'تعذر إنشاء الطلب.')}</p>:null}
@@ -129,7 +129,7 @@ export function StockRequestsPage(){
    <div className={styles.confirm}><p>هل تريد اعتماد الطلب رقم #{selectedRequest?.id}؟ سيتم تنفيذ حركة المخزون فعليًا بعد موافقة الخادم.</p>{approveMutation.isError?<p className={styles.error} role="alert">{apiMessage(approveMutation.error,'تعذر اعتماد الطلب.')}</p>:null}<div className={styles.formActions}><Button onClick={()=>approveMutation.mutate()} loading={approveMutation.isPending}>تأكيد الاعتماد</Button><Button variant="secondary" onClick={()=>setApproveOpen(false)}>رجوع</Button></div></div>
   </Dialog>
   <Dialog open={rejectOpen} onOpenChange={setRejectOpen} title="رفض طلب المخزون">
-   <div className={styles.confirm}><Field as="textarea" id="stock-reject-reason" label="سبب الرفض" value={rejectReason} onChange={event=>setRejectReason(event.target.value)} required/><p className={styles.hint}>سبب الرفض مطلوب وسيظهر في سجل الطلب.</p>{rejectMutation.isError?<p className={styles.error} role="alert">{apiMessage(rejectMutation.error,'تعذر رفض الطلب.')}</p>:null}<div className={styles.formActions}><Button variant="danger" disabled={!rejectReason.trim()} onClick={()=>rejectMutation.mutate()} loading={rejectMutation.isPending}>تأكيد الرفض</Button><Button variant="secondary" onClick={()=>setRejectOpen(false)}>رجوع</Button></div></div>
+   <div className={styles.confirm}><Field as="textarea" id="stock-reject-reason" label="سبب الرفض" value={rejectReason} onChange={(event:ChangeEvent<HTMLTextAreaElement>)=>setRejectReason(event.target.value)} required/><p className={styles.hint}>سبب الرفض مطلوب وسيظهر في سجل الطلب.</p>{rejectMutation.isError?<p className={styles.error} role="alert">{apiMessage(rejectMutation.error,'تعذر رفض الطلب.')}</p>:null}<div className={styles.formActions}><Button variant="danger" disabled={!rejectReason.trim()} onClick={()=>rejectMutation.mutate()} loading={rejectMutation.isPending}>تأكيد الرفض</Button><Button variant="secondary" onClick={()=>setRejectOpen(false)}>رجوع</Button></div></div>
   </Dialog>
  </>
 }
