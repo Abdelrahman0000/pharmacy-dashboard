@@ -3,12 +3,12 @@ const port=Number(process.env.PORT||4000)
 const branches=[{id:91001,name:'فرع تجريبي - النخيل'},{id:91002,name:'فرع تجريبي - الندى'}]
 const accounts=[
 {email:'employee@pharmora.local',password:'Pharmora123',role:'EMPLOYEE',permissions:['VIEW_ORDERS'],branches:[branches[0]],jobTitle:{id:1,name:'PHARMACIST'}},
-{email:'manager@pharmora.local',password:'Pharmora123',role:'BRANCH_MANAGER',permissions:['VIEW_ORDERS','MANAGE_ORDERS'],branches,jobTitle:{id:2,name:'BRANCH_MANAGER'}},
-{email:'multi@pharmora.local',password:'Pharmora123',role:'MULTI_BRANCH_MANAGER',permissions:['VIEW_ORDERS','MANAGE_ORDERS'],branches,jobTitle:{id:3,name:'MULTI_BRANCH_MANAGER'}},
-{email:'owner@pharmora.local',password:'Pharmora123',role:'COMPANY_OWNER',permissions:['VIEW_ORDERS','MANAGE_ORDERS','MANAGE_BRANCHES'],branches:[],jobTitle:null},
+{email:'manager@pharmora.local',password:'Pharmora123',role:'BRANCH_MANAGER',permissions:['VIEW_ORDERS','MANAGE_ORDERS','MANAGE_DELIVERY'],branches,jobTitle:{id:2,name:'BRANCH_MANAGER'}},
+{email:'multi@pharmora.local',password:'Pharmora123',role:'MULTI_BRANCH_MANAGER',permissions:['VIEW_ORDERS','MANAGE_ORDERS','MANAGE_DELIVERY'],branches,jobTitle:{id:3,name:'MULTI_BRANCH_MANAGER'}},
+{email:'owner@pharmora.local',password:'Pharmora123',role:'COMPANY_OWNER',permissions:['VIEW_ORDERS','MANAGE_ORDERS','MANAGE_BRANCHES','MANAGE_DELIVERY'],branches:[],jobTitle:null},
 {email:'customer@pharmora.local',password:'Pharmora123',role:'CUSTOMER',permissions:[],branches:[],jobTitle:null}
 ]
-const sessions=new Map()
+const sessions=new Map()\nconst activeDrivers=new Set()\nlet nextTripId=93001
 const now=new Date()
 const date=(minutes)=>new Date(now.getTime()-minutes*60000).toISOString()
 const orders=[
@@ -41,6 +41,34 @@ const server=createServer(async(req,res)=>{
   if(!account)return error(res,401,'Unauthorized')
   const index=accounts.indexOf(account)+1
   return send(res,200,{user:{id:index,name:account.role==='COMPANY_OWNER'?'مدير الشركة التجريبي':'مستخدم تجريبي',email:account.email,phone:null},role:{name:account.role},permissions:account.permissions,branchScope:account.role==='COMPANY_OWNER'?'ALL':'ASSIGNED',branches:account.branches.map(branch=>({...branch,isOnDuty:true})),jobTitle:account.jobTitle})
+ }
+ if(url.pathname==='/delivery/drivers/eligible'&&req.method==='GET'){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('MANAGE_DELIVERY'))return error(res,403,'Forbidden resource')
+  const branchId=Number(url.searchParams.get('branchId'))
+  if(!Number.isInteger(branchId)||branchId<1)return error(res,400,'Validation failed')
+  if(!hasBranch(account,branchId))return error(res,403,'You are not allowed to access this branch')
+  const drivers=[{id:94001,name:'مندوب تجريبي أول',phone:'01000094001'},{id:94002,name:'مندوب تجريبي ثانٍ',phone:'01000094002'}].filter(driver=>!activeDrivers.has(driver.id))
+  return send(res,200,drivers)
+ }
+ if(url.pathname==='/delivery/trips'&&req.method==='POST'){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('MANAGE_DELIVERY'))return error(res,403,'Forbidden resource')
+  let body
+  try{body=await new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw))}catch{reject(new Error('Invalid JSON'))}})})}catch{return error(res,400,'Invalid request body')}
+  const {branchId,driverId,orderIds}=body
+  if(!Number.isInteger(branchId)||branchId<1||!Number.isInteger(driverId)||driverId<1||!Array.isArray(orderIds)||!orderIds.length||orderIds.length>10||new Set(orderIds).size!==orderIds.length)return error(res,400,'Validation failed')
+  if(!hasBranch(account,branchId))return error(res,403,'You are not allowed to access this branch')
+  const driver=[{id:94001,name:'مندوب تجريبي أول',phone:'01000094001'},{id:94002,name:'مندوب تجريبي ثانٍ',phone:'01000094002'}].find(item=>item.id===driverId)
+  if(!driver||activeDrivers.has(driverId))return error(res,400,'Driver is not eligible or already has an active trip')
+  const selected=orderIds.map(id=>orders.find(order=>order.id===id))
+  if(selected.some(order=>!order||order.branchId!==branchId||order.status!=='READY_FOR_DELIVERY'||!order.delivery||order.delivery.trip))return error(res,409,'Some orders are unavailable, not ready, or already assigned')
+  const id=nextTripId++
+  activeDrivers.add(driverId)
+  const deliveries=selected.map((order,index)=>{order.delivery.status='ASSIGNED';order.delivery.trip={id,status:'PLANNED',driver};return {id:order.delivery.id,orderId:order.id,stopOrder:index+1,orderNumber:order.orderNumber}})
+  return send(res,201,{id,branchId,driverId,status:'PLANNED',driver,deliveries})
  }
  if(url.pathname==='/orders'&&req.method==='GET'){
   const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
