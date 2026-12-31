@@ -81,7 +81,7 @@
 - Driver identity is not a role. The signed-in staff member must have active `DELIVERY_AGENT` job title, an active on-duty assignment for the trip branch, and own the trip.
 - `PATCH /delivery/trips/:id/start`: no body; `PLANNED → IN_PROGRESS`; starts all assigned stops and sends OTP emails. The response is the trip with `otpEmailFailures`.
 - `PATCH /delivery/trips/:id/return`: no body; `IN_PROGRESS → RETURNING`; all stops must be delivered or failed.
-- `PATCH /delivery/trips/:id/complete`: no body; `RETURNING → COMPLETED`; failed deliveries must first pass return inspection.
+- `PATCH /delivery/trips/:id/complete`: no body; `RETURNING → COMPLETED`; every delivered stop must have its payment collected, and failed deliveries must first pass return inspection.
 - `PATCH /delivery/orders/:orderId/confirm`: body `{ otp: string }`; six-digit OTP; success includes `orderId`, `saleId`, `invoiceNumber`, and `deliveredAt`. Invalid OTP returns HTTP 401 with `Invalid OTP` and does not mean the login session expired.
 - `PATCH /delivery/orders/:orderId/fail`: body `{ reason: "CUSTOMER_ABSENT" | "CUSTOMER_REFUSED" | "ADDRESS_UNREACHABLE" | "CONTACT_FAILED" | "OTHER", notes?: string }`; notes are limited to 500 characters.
 - `PATCH /delivery/orders/:orderId/resend-otp`: no body; resend cooldown is 60 seconds and HTTP 429 includes the remaining wait.
