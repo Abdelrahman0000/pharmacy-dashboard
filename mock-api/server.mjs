@@ -8,7 +8,9 @@ const accounts=[
 {email:'owner@pharmora.local',password:'Pharmora123',role:'COMPANY_OWNER',permissions:['VIEW_ORDERS','MANAGE_ORDERS','MANAGE_BRANCHES','MANAGE_DELIVERY','PROCESS_DELIVERY_RETURNS'],branches:[],jobTitle:null},
 {email:'customer@pharmora.local',password:'Pharmora123',role:'CUSTOMER',permissions:[],branches:[],jobTitle:null}
 ]
-const sessions=new Map()\nconst activeDrivers=new Set()\nlet nextTripId=93001
+const sessions=new Map()
+const activeDrivers=new Set()
+let nextTripId=93001
 const now=new Date()
 const date=(minutes)=>new Date(now.getTime()-minutes*60000).toISOString()
 const orders=[
