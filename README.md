@@ -58,3 +58,8 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - [Ideas](docs/IDEAS.md)
 
 The supplied execution playbook remains the project authority. Its PDF binary is available in the owner's Library but is not committed to this repository. Where a later owner decision explicitly amends the playbook workflow, that decision is recorded in `docs/DECISIONS.md`.
+
+
+## Operational workspaces
+
+The dashboard exposes permission-gated workspaces for procurement, sales and returns, branch inventory balances, stock transfers, batch maintenance, global catalog and branch administration, delivery zones and branch delivery rates, and staff customer chat. Customer chat uses the authenticated REST API for message history and catch-up; attachments are uploaded through the private authenticated API and downloaded only after access checks. Dashboard quality CI is limited to dependency installation, token checks, TypeScript typecheck, lint, and production build.

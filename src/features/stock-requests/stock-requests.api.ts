@@ -33,3 +33,9 @@ export async function rejectStockRequest(id:number,reason:string){
  const response=await api.post('/inventory/requests/'+id+'/reject',{reason})
  return response.data
 }
+
+export type StockTransferPayload={sourceBranchId:number;destinationBranchId:number;batchId:number;quantity:number}
+export async function transferStock(payload:StockTransferPayload){
+ const response=await api.post('/inventory/transfer',payload)
+ return response.data
+}

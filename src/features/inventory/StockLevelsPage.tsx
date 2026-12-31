@@ -1,12 +1,15 @@
-import {useMemo,useState} from 'react'
+import {useMemo,useState,type ChangeEvent} from 'react'
+import {useMutation,useQueryClient} from '@tanstack/react-query'
 import {useQuery} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
 import {getBranches} from '../auth/branches.api'
 import {useAuth} from '../auth/useAuth'
-import {getStockLevels} from './inventory.api'
+import {getStockLevels,updateBatch} from './inventory.api'
 import type {StockLevel} from './inventory.schema'
 import {Button} from '../../ui/Button/Button'
+import {Dialog} from '../../ui/Dialog/Dialog'
+import {Field} from '../../ui/Field/Field'
 import {DataTable,type Column} from '../../ui/DataTable/DataTable'
 import {EmptyState} from '../../ui/EmptyState/EmptyState'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
@@ -16,10 +19,15 @@ import styles from './StockLevelsPage.module.css'
 
 const expiryLabels:Record<string,string>={EXPIRED:'منتهي الصلاحية',EXPIRING:'قارب على الانتهاء',VALID:'ساري'}
 function formatDate(value:string){return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'}).format(new Date(value))}
+function dateInput(value:string){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));return values.year+'-'+values.month+'-'+values.day}
 function Status({row}:{row:StockLevel}){return <span className={styles.status+' '+styles[row.expiryStatus.toLowerCase()]}>{row.lowStock?'مخزون منخفض · ':''}{expiryLabels[row.expiryStatus]}</span>}
 
 export function StockLevelsPage(){
  const {session}=useAuth()
+ const client=useQueryClient()
+ const [editingBatch,setEditingBatch]=useState<StockLevel|null>(null)
+ const [batchNumber,setBatchNumber]=useState('')
+ const [expiryDate,setExpiryDate]=useState('')
  const {branchId:activeBranchId}=useBranch()
  const [branchFilter,setBranchFilter]=useState('active')
  const [page,setPage]=useState(1)
@@ -34,6 +42,8 @@ export function StockLevelsPage(){
   enabled:Boolean(session?.permissions.includes('VIEW_BATCHES'))&&(branchFilter!=='active'||activeBranchId!==undefined),
   retry:false
  })
+ const canManageBatches=session?.permissions.includes('MANAGE_BATCHES')??false
+ const batchMutation=useMutation({mutationFn:()=>editingBatch?updateBatch(editingBatch.batchId,{batchNumber:batchNumber.trim(),expiryDate}):Promise.reject(new Error('اختر التشغيلة')),onSuccess:async()=>{setEditingBatch(null);await Promise.all([client.invalidateQueries({queryKey:['inventory','stock-levels']}),client.invalidateQueries({queryKey:['stock-request-batches']})])}})
  const columns:Column<StockLevel>[]=[
   {key:'product',header:'المنتج',render:row=>row.productName},
   {key:'batch',header:'رقم التشغيلة',render:row=>row.batchNumber},
@@ -42,7 +52,8 @@ export function StockLevelsPage(){
   {key:'reserved',header:'محجوز',render:row=>row.reservedQuantity.toLocaleString('ar-EG')},
   {key:'available',header:'المتاح',render:row=><strong>{row.availableQuantity.toLocaleString('ar-EG')}</strong>},
   {key:'expiry',header:'الصلاحية',render:row=><div className={styles.expiry}><span>{formatDate(row.expiryDate)}</span><small>{row.daysToExpiry<0?'منتهي منذ '+Math.abs(row.daysToExpiry)+' يوم': 'متبقي '+row.daysToExpiry+' يوم'}</small></div>},
-  {key:'status',header:'الحالة',render:row=><Status row={row}/>}
+  {key:'status',header:'الحالة',render:row=><Status row={row}/>},
+  ...(canManageBatches?[{key:'actions',header:'الإجراءات',render:(row:StockLevel)=><Button variant="secondary" onClick={()=>{setEditingBatch(row);setBatchNumber(row.batchNumber);setExpiryDate(dateInput(row.expiryDate));batchMutation.reset()}}>تعديل التشغيلة</Button>}]:[])
  ]
  const total=levels.data?.pagination.total??0
  return <>
@@ -57,5 +68,13 @@ export function StockLevelsPage(){
    <DataTable columns={columns} rows={levels.data?.data??[]} rowKey={row=>String(row.id)} loading={levels.isPending} empty={<EmptyState title="لا توجد أرصدة مطابقة" description="لا توجد تشغيلات ضمن الفلاتر الحالية أو لم يتم تسجيل مخزون لهذا الفرع بعد."/>}/>
    {levels.data&&levels.data.pagination.totalPages>1?<div className={styles.pagination}><Pagination page={levels.data.pagination.page} totalPages={levels.data.pagination.totalPages} onChange={setPage}/></div>:null}
   </>}
+  <Dialog open={Boolean(editingBatch)} onOpenChange={open=>{if(!open){setEditingBatch(null);batchMutation.reset()}}} title="تعديل بيانات التشغيلة">
+   <form className={styles.form} onSubmit={event=>{event.preventDefault();batchMutation.mutate()}}>
+    <Field id="batch-number" label="رقم التشغيلة" value={batchNumber} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBatchNumber(event.target.value)} required/>
+    <Field id="batch-expiry-date" label="تاريخ الصلاحية" type="date" value={expiryDate} onChange={(event:ChangeEvent<HTMLInputElement>)=>setExpiryDate(event.target.value)} required/>
+    {batchMutation.isError?<p className={styles.error} role="alert">{apiMessage(batchMutation.error,'تعذر تعديل بيانات التشغيلة.')}</p>:null}
+    <Button type="submit" loading={batchMutation.isPending} disabled={batchMutation.isPending||!batchNumber.trim()||!expiryDate}>حفظ التعديلات</Button>
+   </form>
+  </Dialog>
  </>
 }
