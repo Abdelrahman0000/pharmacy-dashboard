@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {useSearchParams} from 'react-router-dom'
 import {Link} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
@@ -10,22 +11,26 @@ import {Button} from '../../ui/Button/Button'
 import {EmptyState} from '../../ui/EmptyState/EmptyState'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
-import {StatusPill} from '../../ui/StatusPill/StatusPill'
+import {Pagination} from '../../ui/Pagination/Pagination'
 import {createDeliveryTrip,getEligibleDrivers} from './dispatch.api'
 import styles from './DispatchPage.module.css'
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
 export function DispatchPage(){
  const {branchId}=useBranch()
+ const [params,setParams]=useSearchParams()
+ const requestedPage=Number(params.get('page')||1)
+ const pageNumber=Number.isInteger(requestedPage)&&requestedPage>0?requestedPage:1
  const {session}=useAuth()
  const client=useQueryClient()
  const [selectedOrderIds,setSelectedOrderIds]=useState<number[]>([])
  const [driverId,setDriverId]=useState('')
  const [success,setSuccess]=useState<number|null>(null)
- const orders=useQuery({queryKey:['dispatch','orders',branchId],queryFn:()=>getOrders({page:1,limit:100,status:'READY_FOR_DELIVERY',branchId}),enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
+ const orders=useQuery({queryKey:['dispatch','orders',{branchId,page:pageNumber}],queryFn:()=>getOrders({page:pageNumber,limit:20,status:'READY_FOR_DELIVERY',branchId}),enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
  const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>getEligibleDrivers(branchId!),enabled:branchId!==undefined,retry:false})
  const create=useMutation({mutationFn:()=>createDeliveryTrip({branchId:branchId!,driverId:Number(driverId),orderIds:selectedOrderIds}),onSuccess:async trip=>{setSuccess(trip.id);setSelectedOrderIds([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['dispatch']})])},onError:async()=>{await Promise.all([client.invalidateQueries({queryKey:['dispatch','orders']}),client.invalidateQueries({queryKey:['dispatch','drivers']})])}})
  const rows=orders.data?.data??[]
  const eligibleDrivers=drivers.data??[]
+ const changePage=(value:number)=>{const next=new URLSearchParams(params);if(value===1)next.delete('page');else next.set('page',String(value));setParams(next)}
  const toggleOrder=(id:number,checked:boolean)=>{setSuccess(null);setSelectedOrderIds(current=>checked?[...current,id]:current.filter(value=>value!==id))}
  const error=orders.isError?orders.error:drivers.isError?drivers.error:null
  if(branchId===undefined)return <EmptyState title="اختر فرعًا أولًا" description="حدد الفرع من الشريط العلوي لعرض الطلبات الجاهزة للتوزيع."/>
@@ -38,6 +43,7 @@ export function DispatchPage(){
    {orders.isPending?<p role="status" aria-busy="true">جارٍ تحميل الطلبات الجاهزة…</p>:null}
    {!orders.isPending&&!orders.isError&&!rows.length?<EmptyState title="لا توجد طلبات جاهزة" description="ستظهر هنا الطلبات بعد اكتمال تجهيزها في هذا الفرع."/>:null}
    {rows.length>0?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>اختيار</th><th>رقم الطلب</th><th>العميل</th><th>الخدمة</th><th>الأصناف</th><th>الإجمالي</th><th>تاريخ الطلب</th></tr></thead><tbody>{rows.map(order=><tr key={order.id}><td><input type="checkbox" aria-label={'اختيار الطلب '+order.orderNumber} checked={selectedOrderIds.includes(order.id)} disabled={!selectedOrderIds.includes(order.id)&&selectedOrderIds.length>=10} onChange={event=>toggleOrder(order.id,event.target.checked)}/></td><td><Link to={'/orders/'+order.id}>{order.orderNumber}</Link></td><td>{order.user.name}<small>{order.recipientPhone}</small></td><td>{serviceLabel(order.service)}</td><td>{order._count.items}</td><td>{formatMoney(order.totalAmount)}</td><td>{formatDate(order.placedAt)}</td></tr>)}</tbody></table></div>:null}
+   {orders.data&&orders.data.meta.totalPages>1?<div className={styles.pagination}><Pagination page={orders.data.meta.page} totalPages={orders.data.meta.totalPages} onChange={changePage}/></div>:null}
    <div className={styles.selection}><span>المحدد: {selectedOrderIds.length} / 10</span><button type="button" className={styles.textButton} onClick={()=>setSelectedOrderIds([])} disabled={!selectedOrderIds.length}>مسح التحديد</button></div>
   </section>
   <section className={styles.panel}>
