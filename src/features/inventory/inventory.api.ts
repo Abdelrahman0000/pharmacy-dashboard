@@ -21,3 +21,8 @@ export async function getStockLevels(filters:StockLevelFilters){
  }})
  return stockLevelListSchema.parse(response.data)
 }
+
+export async function updateBatch(id:number,payload:{batchNumber:string;expiryDate:string}){
+ const response=await api.put('/batches/'+id,payload)
+ return response.data
+}
