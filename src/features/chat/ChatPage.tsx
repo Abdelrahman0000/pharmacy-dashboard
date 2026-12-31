@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type ChangeEvent,type FormEvent} from 'react'
+import {useEffect,useState,type ChangeEvent,type FormEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useAuth} from '../auth/useAuth'
@@ -11,7 +11,6 @@ import {Field} from '../../ui/Field/Field'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
 import {Select} from '../../ui/Select/Select'
 import {claimConversation,closeConversation,downloadStaffAttachment,getStaffConversation,getStaffConversations,getStaffMessages,markStaffRead,reopenConversation,sendStaffMessage,assignConversation,unassignConversation,uploadStaffAttachment} from './chat.api'
-import type {ChatConversation,ChatMessage} from './chat.schema'
 import styles from './ChatPage.module.css'
 
 const date=(value:string|null)=>value?new Intl.DateTimeFormat('ar-EG',{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—'
