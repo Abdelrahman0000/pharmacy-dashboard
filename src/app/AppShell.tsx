@@ -1,6 +1,6 @@
 import {NavLink,Outlet,useNavigate} from 'react-router-dom'
 import {Bell,ChevronDown,LayoutDashboard,LogOut,Package,ShoppingCart,Truck} from 'lucide-react'
-import {useAuth} from '../features/auth/AuthProvider'
+import {useAuth} from '../features/auth/useAuth'
 import {DropdownContent,DropdownItem,DropdownMenu,DropdownTrigger} from '../ui/DropdownMenu/DropdownMenu'
 import styles from './AppShell.module.css'
 const links=[{to:'/',label:'الرئيسية',icon:LayoutDashboard},{to:'/orders',label:'الطلبات',icon:ShoppingCart},{to:'/delivery',label:'التوصيل',icon:Truck},{to:'/inventory',label:'المخزون',icon:Package}]
