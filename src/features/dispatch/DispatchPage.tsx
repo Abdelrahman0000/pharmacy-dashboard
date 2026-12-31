@@ -1,56 +1,58 @@
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useState} from 'react'
+import {Link,useSearchParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
+import {useAuth} from '../auth/useAuth'
+import {getOrders} from '../orders/orders.api'
+import {formatDate,formatMoney,serviceLabel} from '../orders/order-format'
 import {Button} from '../../ui/Button/Button'
 import {EmptyState} from '../../ui/EmptyState/EmptyState'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
-import {StatusPill} from '../../ui/StatusPill/StatusPill'
-import {getOrders,type OrderFilters} from '../orders/orders.api'
-import type {OrderListItem} from '../orders/orders.schema'
-import {formatDate,formatMoney,serviceLabel} from '../orders/order-format'
+import {Pagination} from '../../ui/Pagination/Pagination'
 import {createDeliveryTrip,getEligibleDrivers} from './dispatch.api'
 import styles from './DispatchPage.module.css'
-function statusCode(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
+function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
 export function DispatchPage(){
  const {branchId}=useBranch()
+ const [params,setParams]=useSearchParams()
+ const requestedPage=Number(params.get('page')||1)
+ const pageNumber=Number.isInteger(requestedPage)&&requestedPage>0?requestedPage:1
+ const {session}=useAuth()
  const client=useQueryClient()
- const [selected,setSelected]=useState<number[]>([])
+ const [selectedOrderIds,setSelectedOrderIds]=useState<number[]>([])
  const [driverId,setDriverId]=useState('')
- const [createdTrip,setCreatedTrip]=useState<number|null>(null)
- useEffect(()=>{setSelected([]);setDriverId('');setCreatedTrip(null)},[branchId])
- const filters:OrderFilters={page:1,limit:100,status:'READY_FOR_DELIVERY',branchId}
- const orders=useQuery({queryKey:['dispatch','ready',{branchId}],queryFn:()=>getOrders(filters),enabled:branchId!==undefined,refetchInterval:20000,retry:false})
- const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>getEligibleDrivers(branchId!),enabled:branchId!==undefined,retry:false})
- const readyOrders=useMemo(()=>orders.data?.data??[],[orders.data])
- const mutation=useMutation({mutationFn:()=>createDeliveryTrip({branchId:branchId!,driverId:Number(driverId),orderIds:selected}),onSuccess:async trip=>{setCreatedTrip(trip.id);setSelected([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['dispatch']}),client.invalidateQueries({queryKey:['orders']})])}})
- const toggle=(id:number,checked:boolean)=>setSelected(current=>checked?[...current,id]:current.filter(value=>value!==id))
- const selectableOrders=readyOrders.slice(0,10)
- const allSelected=selectableOrders.length>0&&selectableOrders.every(order=>selected.includes(order.id))
- const toggleAll=()=>setSelected(allSelected?[]:selectableOrders.map(order=>order.id))
- const driverError=statusCode(drivers.error)
- const orderError=statusCode(orders.error)
- return <div className={styles.page}>
-  <PageHeader title="التوزيع" description="تجميع الطلبات الجاهزة وإسنادها إلى مندوب متاح في الفرع الحالي." actions={<Button variant="secondary" onClick={()=>{void orders.refetch();void drivers.refetch()}}>تحديث البيانات</Button>}/>
-  {branchId===undefined?<ErrorState title="اختر الفرع أولاً" description="حدد الفرع من الشريط العلوي لعرض الطلبات والسائقين المتاحين."/>:null}
-  {createdTrip!==null?<div className={styles.success} role="status">تم إنشاء رحلة رقم {createdTrip} بنجاح، وأُسندت إليها الطلبات المحددة.</div>:null}
-  {orders.isError?<ErrorState title={orderError===401?'انتهت صلاحية الجلسة':orderError===403?'ليس لديك صلاحية عرض الطلبات':'تعذر تحميل الطلبات الجاهزة'} description={apiMessage(orders.error,'تعذر الاتصال بالخادم أو أن استجابة الطلبات لا تطابق العقد المتوقع.')} onRetry={()=>void orders.refetch()}/>:null}
-  {drivers.isError?<ErrorState title={driverError===401?'انتهت صلاحية الجلسة':driverError===403?'ليس لديك صلاحية إدارة التوصيل':'تعذر تحميل المندوبين المتاحين'} description={apiMessage(drivers.error,'تعذر الاتصال بالخادم أو أن استجابة المندوبين لا تطابق العقد المتوقع.')} onRetry={()=>void drivers.refetch()}/>:null}
-  {!orders.isError&&!drivers.isError?<>
-   <section className={styles.panel}>
-    <div className={styles.panelHeader}><h2>الطلبات الجاهزة للتوصيل</h2><span className={styles.count}>{orders.isPending?'جارٍ التحميل…':readyOrders.length+' طلب'}</span></div>
-    {orders.isPending?<div role="status" aria-busy="true">جارٍ تحميل قائمة الطلبات…</div>:readyOrders.length===0?<EmptyState title="لا توجد طلبات جاهزة" description="ستظهر هنا الطلبات بعد اكتمال تجهيزها في شاشة الطلبات."/>:<>
-     <div className={styles.toolbar}><label className={styles.selection}><input type="checkbox" checked={allSelected} onChange={toggleAll}/><span>تحديد أول 10 طلبات / إلغاء التحديد</span></label><span className={styles.count}>المحدد: {selected.length} من 10</span></div>
-     <div className={styles.orderGrid}>{readyOrders.map((order:OrderListItem)=><label className={styles.orderCard} key={order.id}><input type="checkbox" checked={selected.includes(order.id)} disabled={!selected.includes(order.id)&&selected.length>=10} onChange={event=>toggle(order.id,event.target.checked)}/><span className={styles.order}><strong>{order.orderNumber}</strong><span>{order.user.name} · {order.recipientPhone}</span><span className={styles.muted}>{order.branch.name} · {serviceLabel(order.service)}</span><span className={styles.muted}>{order._count.items} أصناف · {formatMoney(order.totalAmount)} · {formatDate(order.placedAt)}</span><StatusPill status={order.status}/></span></label>)}</div>
-    </>}
-   </section>
-   <section className={styles.panel}>
-    <div className={styles.panelHeader}><h2>إسناد رحلة جديدة</h2><span className={styles.count}>حد أقصى 10 طلبات لكل رحلة</span></div>
-    <div className={styles.filters}><label className={styles.field}>مندوب التوصيل<select value={driverId} onChange={event=>setDriverId(event.target.value)} disabled={drivers.isPending||!drivers.data?.length}><option value="">{drivers.isPending?'جارٍ تحميل المندوبين…':drivers.data?.length?'اختر مندوباً متاحاً':'لا يوجد مندوبون متاحون'}</option>{drivers.data?.map(driver=><option key={driver.id} value={driver.id}>{driver.name}{driver.phone?' · '+driver.phone:''}</option>)}</select></label></div>
-    <div className={styles.actions}><span className={styles.notice}>سيتم إنشاء الرحلة بحالة «مخططة» ولن يبدأ المندوب رحلته تلقائياً.</span><Button disabled={!branchId||selected.length===0||selected.length>10||!driverId||mutation.isPending||!drivers.data?.some(driver=>driver.id===Number(driverId))} loading={mutation.isPending} onClick={()=>{setCreatedTrip(null);mutation.mutate()}}>إنشاء الرحلة وإسناد الطلبات</Button></div>
-    {mutation.isError?<p className={styles.error} role="alert">{apiMessage(mutation.error,'تعذر إنشاء الرحلة. قد تكون الطلبات تغيرت حالتها أو لم يعد المندوب متاحاً.')}</p>:null}
-   </section>
-  </>:null}
- </div>
+ const [success,setSuccess]=useState<number|null>(null)
+ useEffect(()=>{setSelectedOrderIds([]);setDriverId('');setSuccess(null)},[branchId])
+ const orders=useQuery({queryKey:['dispatch','orders',{branchId,page:pageNumber}],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getOrders({page:pageNumber,limit:20,status:'READY_FOR_DELIVERY',branchId})},enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
+ const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getEligibleDrivers(branchId)},enabled:branchId!==undefined,retry:false})
+ const create=useMutation({mutationFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return createDeliveryTrip({branchId,driverId:Number(driverId),orderIds:selectedOrderIds})},onSuccess:async trip=>{setSuccess(trip.id);setSelectedOrderIds([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['dispatch']})])},onError:async()=>{await Promise.all([client.invalidateQueries({queryKey:['dispatch','orders']}),client.invalidateQueries({queryKey:['dispatch','drivers']})])}})
+ const rows=orders.data?.data??[]
+ const eligibleDrivers=drivers.data??[]
+ const changePage=(value:number)=>{const next=new URLSearchParams(params);if(value===1)next.delete('page');else next.set('page',String(value));setParams(next)}
+ const toggleOrder=(id:number,checked:boolean)=>{setSuccess(null);setSelectedOrderIds(current=>checked?[...current,id]:current.filter(value=>value!==id))}
+ const error=orders.isError?orders.error:drivers.isError?drivers.error:null
+ if(branchId===undefined)return <EmptyState title="اختر فرعًا أولًا" description="حدد الفرع من الشريط العلوي لعرض الطلبات الجاهزة للتوزيع."/>
+ return <>
+  <PageHeader title="توزيع الطلبات" description="تجميع الطلبات الجاهزة في رحلة واحدة وتعيين مندوب مؤهل." actions={<Button variant="secondary" onClick={()=>{void orders.refetch();void drivers.refetch()}}>تحديث البيانات</Button>}/>
+  {error?<ErrorState title={responseStatus(error)===401?'انتهت صلاحية الجلسة':responseStatus(error)===403?'ليس لديك صلاحية إدارة التوزيع':'تعذر تحميل بيانات التوزيع'} description={apiMessage(error,'تعذر الاتصال بالخادم أو أن الاستجابة لا تطابق العقد المتوقع.')} onRetry={()=>{void orders.refetch();void drivers.refetch()}}/>:null}
+  {success!==null?<p className={styles.success} role="status">تم إنشاء الرحلة رقم {success}. افتح تفاصيل أي طلب لمتابعة حالة التوصيل.</p>:null}
+  <section className={styles.panel}>
+   <div className={styles.sectionHeading}><div><h2>الطلبات الجاهزة</h2><p>اختر حتى 10 طلبات من الفرع الحالي.</p></div><span>{orders.data?.meta.total??0} طلب</span></div>
+   {orders.isPending?<p role="status" aria-busy="true">جارٍ تحميل الطلبات الجاهزة…</p>:null}
+   {!orders.isPending&&!orders.isError&&!rows.length?<EmptyState title="لا توجد طلبات جاهزة" description="ستظهر هنا الطلبات بعد اكتمال تجهيزها في هذا الفرع."/>:null}
+   {rows.length>0?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>اختيار</th><th>رقم الطلب</th><th>العميل</th><th>الخدمة</th><th>الأصناف</th><th>الإجمالي</th><th>تاريخ الطلب</th></tr></thead><tbody>{rows.map(order=><tr key={order.id}><td><input type="checkbox" aria-label={'اختيار الطلب '+order.orderNumber} checked={selectedOrderIds.includes(order.id)} disabled={!selectedOrderIds.includes(order.id)&&selectedOrderIds.length>=10} onChange={event=>toggleOrder(order.id,event.target.checked)}/></td><td><Link to={'/orders/'+order.id}>{order.orderNumber}</Link></td><td>{order.user.name}<small>{order.recipientPhone}</small></td><td>{serviceLabel(order.service)}</td><td>{order._count.items}</td><td>{formatMoney(order.totalAmount)}</td><td>{formatDate(order.placedAt)}</td></tr>)}</tbody></table></div>:null}
+   {orders.data&&orders.data.meta.totalPages>1?<div className={styles.pagination}><Pagination page={orders.data.meta.page} totalPages={orders.data.meta.totalPages} onChange={changePage}/></div>:null}
+   <div className={styles.selection}><span>المحدد: {selectedOrderIds.length} / 10</span><button type="button" className={styles.textButton} onClick={()=>setSelectedOrderIds([])} disabled={!selectedOrderIds.length}>مسح التحديد</button></div>
+  </section>
+  <section className={styles.panel}>
+   <div className={styles.sectionHeading}><div><h2>تعيين المندوب</h2><p>المندوب يجب أن يكون على رأس العمل ولا يملك رحلة نشطة.</p></div><span>{eligibleDrivers.length} متاح</span></div>
+   {drivers.isPending?<p role="status" aria-busy="true">جارٍ تحميل المندوبين المؤهلين…</p>:null}
+   {!drivers.isPending&&!drivers.isError&&!eligibleDrivers.length?<EmptyState title="لا يوجد مندوب مؤهل" description="تأكد من وجود موظف بعنوان DELIVERY_AGENT، وتعيينه للفرع ووضعه على رأس العمل."/>:null}
+   <label className={styles.driverField}>مندوب التوصيل<select value={driverId} onChange={event=>setDriverId(event.target.value)} disabled={drivers.isPending||!eligibleDrivers.length}><option value="">اختر المندوب</option>{eligibleDrivers.map(driver=><option key={driver.id} value={driver.id}>{driver.name}{driver.phone?' · '+driver.phone:''}</option>)}</select></label>
+   <div className={styles.actions}><Button onClick={()=>create.mutate()} disabled={create.isPending||selectedOrderIds.length===0||!driverId||!session?.permissions.includes('MANAGE_DELIVERY')||drivers.isError||orders.isError}>{create.isPending?'جارٍ إنشاء الرحلة…':'إنشاء الرحلة'}</Button><span>الرحلة الواحدة تقبل 10 طلبات كحد أقصى.</span></div>
+   {create.isError?<p className={styles.error} role="alert">{apiMessage(create.error,'تعذر إنشاء الرحلة. حدّث البيانات وحاول مرة أخرى.')}</p>:null}
+  </section>
+ </>
 }
