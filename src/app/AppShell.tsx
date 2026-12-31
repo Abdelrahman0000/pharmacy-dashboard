@@ -1,7 +1,7 @@
 import {useEffect,useState,type ChangeEvent} from 'react'
 import {NavLink,Outlet,useNavigate} from 'react-router-dom'
 import {useQuery} from '@tanstack/react-query'
-import {Bell,ChevronDown,LayoutDashboard,LogOut,Package,ShoppingCart,Truck,RotateCcw,ClipboardList} from 'lucide-react'
+import {Bell,ChevronDown,LayoutDashboard,LogOut,ShoppingCart,Truck,RotateCcw,ClipboardList} from 'lucide-react'
 import {useAuth} from '../features/auth/useAuth'
 import {getBranches} from '../features/auth/branches.api'
 import {getOrders} from '../features/orders/orders.api'
