@@ -17,7 +17,7 @@
 
 ## P4
 
-- **Blocked on backend dependencies:** BE-2 PR #31 must be merged and deployed so `GET /delivery/drivers/eligible` exists; BE-3 PR #32 must be merged and its seed run in the target database so `DELIVERY_AGENT` is available. Do not merge P4 into dashboard `main` before both dependencies are live.
+- **Blocked on backend dependencies:** BE-2 PR #31 has been merged into backend `main` (merge commit `0d3aad63949643f8c960b56393ea60a3099cb5cf`), but the production deployment of `GET /delivery/drivers/eligible` is not verified. Vercel deployment lookup returned 403, so do not assume the route is live. BE-3 PR #32 remains open; it must be merged and its seed run in the target database so `DELIVERY_AGENT` is available. Do not merge P4 into dashboard `main` until BE-2 is verified live and BE-3 is merged and seeded.
 - The backend has no trip list/detail or delivery list read endpoint. Dispatch uses the ready-order queue, and driver actions are exposed only from an assigned order detail; a complete trip overview is not available.
 - A trip containing failed deliveries cannot be completed until the return inspection workflow is completed by authorized staff. That return-inspection UI is outside P4.
 - Browser runtime, keyboard-only review, contrast measurement, and responsive screenshots at 390/820/1440 remain unverified owner evidence.

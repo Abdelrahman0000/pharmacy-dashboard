@@ -67,7 +67,7 @@
 - Success: an array of `{ id, name, phone }` records, sorted by driver name.
 - Eligibility is evaluated by the backend: active user and role, active on-duty assignment to the requested branch, active `DELIVERY_AGENT` job title, and no `PLANNED`, `IN_PROGRESS`, or `RETURNING` trip.
 - An out-of-scope branch returns HTTP 403; an inactive or missing branch returns HTTP 404.
-- **Deployment dependency:** backend PR #31 is still open. The dashboard must not be merged to production until BE-2 is merged and this route is deployed.
+- **Deployment dependency:** BE-2 is merged into backend `main` (merge commit `0d3aad63949643f8c960b56393ea60a3099cb5cf`), but its production deployment has not been verified. The dashboard must not be merged to production until this route is confirmed live.
 
 ### POST /delivery/trips
 
