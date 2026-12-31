@@ -2,6 +2,12 @@
 
 Independent Arabic-first RTL operations dashboard for the Pharmora pharmacy management system.
 
+## Release
+
+Current application version: `0.1.0` (MVP implementation).
+
+The implementation phases P0–P8 are merged into `main`. Final readiness evidence and outstanding verification are tracked in [Gaps](docs/GAPS.md). Do not treat the application as production-verified until the P9 production URL and browser checks are confirmed.
+
 ## Repository boundaries
 
 - `pharmacy-dashboard`: staff-facing operations dashboard.
@@ -14,7 +20,7 @@ The approved `Pharmora_Dashboard_Playbook.pdf` is the execution authority. P0 is
 
 React 19, Vite 7, TypeScript 5.9 strict, React Router 7, TanStack Query 5, TanStack Table 8, Axios, React Hook Form, Zod 4, Radix UI Primitives, CSS Modules, and ESLint 9.
 
-Automated test cases and a test runner are intentionally omitted by final owner decision. See [Decisions](docs/DECISIONS.md) and [Gaps](docs/GAPS.md).
+Automated test cases and a test runner are intentionally omitted by final owner decision. This is an explicit amendment to the playbook's E2E-report checklist; see [Decisions](docs/DECISIONS.md) and [Gaps](docs/GAPS.md). The required CI quality pipeline remains `npm ci`, `npm run check-tokens`, `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 No Tailwind, component library, charting library, or unapproved dependency additions.
 
@@ -37,7 +43,7 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 
 ## Safety and scope
 
-- No real user data or secrets in source, mock responses, screenshots, or pull requests.
+- No real user data or secrets belong in source, mock responses, screenshots, or pull requests.
 - Development and CI must never send write requests to the production backend.
 - Production smoke checks are public GET requests only.
 - Backend changes are limited to separately approved BE-1, BE-2, and BE-3 pull requests.
@@ -50,4 +56,5 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - [Decisions](docs/DECISIONS.md)
 - [Gaps](docs/GAPS.md)
 - [Ideas](docs/IDEAS.md)
-The supplied execution playbook remains the project authority. Its PDF binary is available in the source conversation but could not be committed through the available GitHub file-writing interface; later owner decisions recorded in `docs/DECISIONS.md` take precedence where they explicitly amend its workflow.
+
+The supplied execution playbook remains the project authority. Its PDF binary is available in the owner's Library but is not committed to this repository. Where a later owner decision explicitly amends the playbook workflow, that decision is recorded in `docs/DECISIONS.md`.

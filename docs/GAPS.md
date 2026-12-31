@@ -38,11 +38,31 @@
 - The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
 - Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.
 
-
 ## P7 — Ledger and notifications
 
 - The ledger is read-only and consumes the live `GET /inventory/movements` endpoint with branch, batch, movement type, date range, and pagination filters.
 - The backend now returns the `createdBy` relation (`id`, `name`). Historical movements or movements from legacy paths may still have no performer; the UI displays "غير مسجل" only when `createdBy` is null.
 - The notification center uses `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, and `PATCH /notifications/read-all`. It refreshes the unread count every 30 seconds and updates cached count/list after read actions.
 - Known backend notification types are translated to Arabic. Unknown types display their original title/body and intentionally have no entity link, even if an orderId is present.
+- P7 documentation was aligned with backend main in dashboard PR #21. Its CI run #53013517623 completed successfully.
 - Browser runtime verification and screenshots at 390/820/1440 remain outstanding. No production notification mutation or stock mutation was performed.
+
+## P8 — Home work queues
+
+- Dashboard PR #23 is merged in `main` at `e24be82227c99fb67ddde1bc393229774148f8b8`; its PR CI and the subsequent main CI run #53016701311 both succeeded.
+- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. It includes an explicit "غير متاح بعد" reports section and does not add KPI charts or mock totals.
+- Browser verification and screenshots at 390/820/1440 remain unverified.
+
+## P9 — Final readiness
+
+| Playbook acceptance item | Status | Evidence / limitation |
+| --- | --- | --- |
+| Production URL opens and displays the login page. | Not verified | Vercel project/deployment reads returned 403 Forbidden in this session. No production deployment or manual deploy was attempted. |
+| No real data or secrets are present in the repository. | Partial | The tracked-file tree contains only `.env.example` among environment files, and `.gitignore` excludes `.env` and `.env.*` while allowing the example. This is not a full secret-scanning attestation. |
+| README, GAPS, and DECISIONS exist and are understandable. | Done | README and both decision/gap records are updated in this phase. |
+| E2E reports are green. | Owner-approved deviation | Automated tests and a test runner are intentionally prohibited by permanent owner decision. CI uses token checks, TypeScript, lint, and production build as compensating checks. |
+
+- The GitHub Actions quality workflow was green on P8 main commit `e24be82227c99fb67ddde1bc393229774148f8b8` (run #53016701311). P9 must pass the same workflow before merge.
+- Browser screenshots at 390/820/1440, keyboard-only traversal, screen-reader checks, and the production login-page smoke check remain unverified. The connected browser session was unavailable in the previous review attempt.
+- No production login, write request, seed, or manual deployment was performed.
+- P9 should not be described as fully production-verified until the production URL and visual smoke checks are confirmed.
