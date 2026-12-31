@@ -8,7 +8,7 @@
 
 ## P2
 
-- The branch switcher displays the first assigned branch and exposes the available branch list; persisted branch selection and branch-scoped query keys are deferred until a feature consumes branch context.
+- The branch selector is wired to the selected branch locally. Feature-level branch-scoped data queries will consume this context in P3 and later.
 - Production authentication was not exercised with real credentials. Only the unauthenticated session endpoint response was observed; owner approval is required before any production login.
 
 ## P0

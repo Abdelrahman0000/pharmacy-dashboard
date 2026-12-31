@@ -12,7 +12,7 @@ const sessions=new Map()
 function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url||'/', 'http://127.0.0.1')
- if(req.method==='GET'&&url.pathname==='/branches')return send(res,200,{data:branches})
+ if(req.method==='GET'&&url.pathname==='/branches')return send(res,200,branches)
  if(req.method==='POST'&&url.pathname==='/auth/login'){
   let body
   try{body=await new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw))}catch{reject(new Error('Invalid JSON'))}})})}catch{return send(res,400,{statusCode:400,message:'Invalid request body'})}
