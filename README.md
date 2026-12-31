@@ -12,9 +12,9 @@ The approved `Pharmora_Dashboard_Playbook.pdf` is the execution authority. P0 is
 
 ## Stack
 
-React 19, Vite 7, TypeScript 5.9 strict, React Router 7, TanStack Query 5, TanStack Table 8, Axios, React Hook Form, Zod 4, Radix UI Primitives, CSS Modules, ESLint 9, and Playwright for the later browser-verification phase.
+React 19, Vite 7, TypeScript 5.9 strict, React Router 7, TanStack Query 5, TanStack Table 8, Axios, React Hook Form, Zod 4, Radix UI Primitives, CSS Modules, and ESLint 9.
 
-Automated test cases and a test runner are intentionally omitted per owner direction. See [Decisions](docs/DECISIONS.md) and [Gaps](docs/GAPS.md).
+Automated test cases and a test runner are intentionally omitted by final owner decision. See [Decisions](docs/DECISIONS.md) and [Gaps](docs/GAPS.md).
 
 No Tailwind, component library, charting library, or unapproved dependency additions.
 
@@ -50,5 +50,6 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - [Decisions](docs/DECISIONS.md)
 - [Gaps](docs/GAPS.md)
 - [Ideas](docs/IDEAS.md)
+- [Execution Playbook](docs/Pharmora_Dashboard_Playbook.pdf)
 
-The source playbook is maintained as the project execution reference supplied by the owner; its PDF copy must be kept in `docs/Pharmora_Dashboard_Playbook.pdf` when the binary source is added to the repository.
+The original execution playbook is included in `docs/Pharmora_Dashboard_Playbook.pdf`. Later owner decisions recorded in `docs/DECISIONS.md` take precedence where they explicitly amend its workflow.
