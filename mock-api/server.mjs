@@ -87,6 +87,31 @@ const server=createServer(async(req,res)=>{
   const start=(page-1)*limit
   return send(res,200,{data:filtered.slice(start,start+limit).map(listOrder),meta:{total:filtered.length,page,limit,totalPages:Math.ceil(filtered.length/limit)}})
  }
+ if(url.pathname.match(/^\/delivery\/orders\/\d+\/(receive-return|inspect-return)$/)&&req.method==='PATCH'){
+  const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
+  if(!account)return error(res,401,'Unauthorized')
+  if(!account.permissions.includes('PROCESS_DELIVERY_RETURNS'))return error(res,403,'Forbidden resource')
+  const match=url.pathname.match(/^\/delivery\/orders\/(\d+)\/(receive-return|inspect-return)$/)
+  const order=orders.find(item=>item.id===Number(match[1]))
+  if(!order||!order.delivery||!order.delivery.trip)return error(res,404,'Delivery not found')
+  if(match[2]==='receive-return'){
+   if(order.status!=='RETURNING'||order.delivery.status!=='FAILED'||order.delivery.trip.status!=='RETURNING')return error(res,409,'Delivery is not ready to be received')
+   order.delivery.status='RETURNED';order.delivery.returnedAt=new Date().toISOString()
+   order.events.push({id:100+order.events.length,type:'RETURN_RECEIVED',fromValue:'FAILED',toValue:'RETURNED',reason:'تم استلام المرتجع في الفرع',createdAt:new Date().toISOString(),actor:{id:4,name:'مدير الشركة التجريبي'}})
+   return send(res,200,{message:'Returned products received successfully',delivery:order.delivery,orderId:order.id})
+  }
+  if(order.status!=='RETURNING'||order.delivery.status!=='RETURNED'||order.delivery.trip.status!=='RETURNING')return error(res,409,'Delivery is not ready for inspection')
+  let body
+  try{body=await new Promise((resolve,reject)=>{let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{try{resolve(JSON.parse(raw))}catch{reject(new Error('Invalid JSON'))}})})}catch{return error(res,400,'Invalid request body')}
+  const allocations=order.items.flatMap(item=>item.allocations||[])
+  const items=body.items
+  if(!Array.isArray(items)||items.length!==allocations.length||new Set(items.map(item=>item.allocationId)).size!==items.length)return error(res,400,'Every allocation must be inspected exactly once')
+  for(const allocation of allocations){const inspection=items.find(item=>item.allocationId===allocation.id);if(!inspection||!Number.isInteger(inspection.damagedQuantity)||inspection.damagedQuantity<0||inspection.damagedQuantity>allocation.quantity)return error(res,400,'Invalid allocation or inspection quantity')}
+  for(const allocation of allocations){const inspection=items.find(item=>item.allocationId===allocation.id);allocation.status='RELEASED';allocation.damagedQuantity=inspection.damagedQuantity;allocation.inspectionNotes=inspection.notes||null}
+  order.delivery.status='INSPECTED';order.status='CANCELLED'
+  order.events.push({id:100+order.events.length,type:'RETURN_INSPECTED',fromValue:'RETURNING',toValue:'CANCELLED',reason:'تم فحص المرتجع وتحديث المخزون',createdAt:new Date().toISOString(),actor:{id:4,name:'مدير الشركة التجريبي'}})
+  return send(res,200,{message:'Return inspected successfully',orderId:order.id,status:order.status})
+ }
  const orderMatch=url.pathname.match(/^\/orders\/(\d+)(?:\/(prepare|ready))?$/)
  if(orderMatch){
   const account=sessions.get(req.headers.authorization?.replace(/^Bearer\s+/i,''))
