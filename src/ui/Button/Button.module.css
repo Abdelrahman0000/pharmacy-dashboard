@@ -1,0 +1,7 @@
+.button { min-height: 36px; padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-control); font-weight: 600; transition: background-color 120ms ease, border-color 120ms ease; }
+.primary { color: white; background: var(--action); }
+.secondary { color: var(--ink-900); background: var(--surface); border-color: var(--line); }
+.ghost { color: var(--ink-700); background: transparent; }
+.danger { color: white; background: var(--danger); }
+.button:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
