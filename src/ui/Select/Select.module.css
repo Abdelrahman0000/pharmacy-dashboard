@@ -1,0 +1,5 @@
+.root { display: grid; gap: 4px; color: var(--ink-700); }
+.trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 140px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink-900); background: var(--surface); }
+.content { z-index: 30; min-width: var(--radix-select-trigger-width); padding: 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-overlay); }
+.item { padding: 7px 10px; border-radius: 4px; outline: none; }
+.item[data-highlighted] { background: var(--paper); }

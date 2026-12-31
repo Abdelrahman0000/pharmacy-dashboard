@@ -1,0 +1,6 @@
+import * as SelectPrimitive from '@radix-ui/react-select'
+import styles from './Select.module.css'
+export type SelectOption = { value: string; label: string }
+export function Select({ value, onChange, options, label, placeholder = 'اختر' }: { value: string; onChange: (value: string) => void; options: SelectOption[]; label: string; placeholder?: string }) {
+  return <div className={styles.root}><span>{label}</span><SelectPrimitive.Root value={value} onValueChange={onChange}><SelectPrimitive.Trigger className={styles.trigger} aria-label={label}><SelectPrimitive.Value placeholder={placeholder} /><SelectPrimitive.Icon>⌄</SelectPrimitive.Icon></SelectPrimitive.Trigger><SelectPrimitive.Portal><SelectPrimitive.Content className={styles.content} position="popper" dir="rtl"><SelectPrimitive.Viewport>{options.map(option => <SelectPrimitive.Item className={styles.item} key={option.value} value={option.value}><SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText></SelectPrimitive.Item>)}</SelectPrimitive.Viewport></SelectPrimitive.Content></SelectPrimitive.Portal></SelectPrimitive.Root></div>
+}

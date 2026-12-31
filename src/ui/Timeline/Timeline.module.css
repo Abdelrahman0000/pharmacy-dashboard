@@ -1,0 +1,4 @@
+.timeline { display: grid; gap: 12px; padding-inline-start: 20px; }
+.timeline li { padding-inline-start: 4px; }
+.timeline strong, .timeline span { display: block; }
+.timeline span, .timeline p, .empty { color: var(--ink-500); font-size: 13px; }

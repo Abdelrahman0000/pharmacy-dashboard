@@ -1,0 +1,2 @@
+.content { z-index: 50; padding: 6px 8px; border-radius: 4px; color: white; background: var(--ink-900); font-size: 12px; }
+.arrow { fill: var(--ink-900); }

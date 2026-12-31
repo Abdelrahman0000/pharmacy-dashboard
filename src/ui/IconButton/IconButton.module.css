@@ -1,0 +1,1 @@
+.button { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--ink-700); background: var(--surface); }

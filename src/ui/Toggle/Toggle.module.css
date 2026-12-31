@@ -1,0 +1,6 @@
+.label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-700); }
+.root { width: 38px; height: 22px; padding: 2px; border: 1px solid var(--line); border-radius: 20px; background: var(--neutral-bg); }
+.root[data-state="checked"] { background: var(--action); }
+.thumb { display: block; width: 16px; height: 16px; border-radius: 50%; background: white; transition: transform 120ms ease; }
+.root[data-state="checked"] .thumb { transform: translateX(-16px); }
+@media (prefers-reduced-motion: reduce) { .thumb { transition: none; } }

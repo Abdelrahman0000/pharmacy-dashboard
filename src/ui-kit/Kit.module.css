@@ -1,0 +1,7 @@
+.page { display: grid; gap: 24px; max-width: 1440px; margin-inline: auto; padding: 24px; text-align: start; }
+.section { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.section h2 { font-size: 20px; }
+.section h3 { font-size: 16px; margin-bottom: 8px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { .page { padding: 16px; } .states { grid-template-columns: 1fr; } }

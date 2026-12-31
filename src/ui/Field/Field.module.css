@@ -1,0 +1,5 @@
+.field { display: grid; gap: 4px; color: var(--ink-700); }
+.control { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink-900); }
+.control[aria-invalid="true"] { border-color: var(--danger); }
+.field small { color: var(--ink-500); }
+.field small[role="alert"] { color: var(--danger); }

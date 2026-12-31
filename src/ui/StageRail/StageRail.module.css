@@ -1,0 +1,6 @@
+.rail { display: flex; gap: 8px; padding: 12px 0; list-style: none; overflow-x: auto; }
+.rail li { display: grid; justify-items: center; gap: 4px; min-width: 72px; color: var(--ink-500); }
+.rail li span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); font-size: 12px; }
+.rail li small { white-space: nowrap; font-size: 12px; }
+.rail li[aria-current="step"] { color: var(--brand); font-weight: 700; }
+.done span { color: white; border-color: var(--action); background: var(--action); }
