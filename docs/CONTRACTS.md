@@ -36,12 +36,15 @@
 - Success: `{ "data": OrderListItem[], "meta": { "total": number, "page": number, "limit": number, "totalPages": number } }`.
 - Each list item contains id, orderNumber, status, service, paymentStatus, subtotal, deliveryFee, totalAmount, recipientName, recipientPhone, placedAt, prepareByAt, branch { id, name }, user { id, name, phone }, and _count { items }.
 - Decimal monetary values are serialized as decimal strings; dates are ISO timestamps.
+- Status-tab counts and the sidebar new-order count use `GET /orders` with `limit=1` and read `meta.total`; they refresh every 30 seconds. The visible list refreshes every 20 seconds.
 - Orders are sorted by placedAt descending, then id descending.
 
 ### GET /orders/:id
 
 - Permission: `VIEW_ORDERS`.
 - Returns the order record with branch, customer, preparer, items and product snapshots, delivery/trip/driver summary, and chronological order events with actors.
+- `addressSnapshot` is the persisted checkout snapshot: `{ zone: { governorate, city, name }, label, street, buildingNumber, floor, apartment, landmark, latitude, longitude }`. Optional building/floor/apartment/landmark values may be null.
+- Each item allocation includes `id`, `quantity`, `status`, `damagedQuantity`, and `inventory.batch.batchNumber` plus `inventory.batch.expiryDate`; the detail page displays the batch and expiry data.
 - A missing order or an order outside the user's branch scope returns HTTP 404 with a Nest-style message body.
 
 ### PATCH /orders/:id/prepare
