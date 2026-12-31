@@ -3,7 +3,8 @@
 ## P1
 
 - Browser verification and screenshots at 390/820/1440 have not yet been captured; manual owner review remains required.
-- Contrast ratios have not yet been measured with an external accessibility tool; do not mark the contrast acceptance item verified until measured.
+- Keyboard navigation and screen-reader behavior have not yet been exercised in a browser. Radix primitives and visible focus styles are present in source, but runtime behavior remains unverified.
+- Contrast ratios were calculated for all eight status text/background pairs; all measured values are 5.33:1 or higher. This is a calculation, not an axe scan or complete accessibility certification.
 - Keyboard and screen-reader behavior require manual owner review.
 
 ## P2
@@ -12,7 +13,7 @@
 
 ## P3
 
-- Order detail intentionally presents the customer's address snapshot as an opaque API value; a structured address presentation is not assumed until its persisted JSON contract is confirmed.
+- Responsive browser runtime verification and screenshots at 390/820/1440 remain outstanding owner evidence.
 - Browser runtime verification and responsive screenshots for this phase remain outstanding owner verification evidence.
 
 ## P4
