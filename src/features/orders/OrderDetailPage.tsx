@@ -71,7 +71,7 @@ export function OrderDetailPage(){
     <h2>أصناف الطلب</h2>
     <div className={styles.tableWrap}>
      <table className={styles.table}><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
-      {order.items.map(item=><tr key={item.id}><td>{item.productNameSnapshot}</td><td>{item.quantity}</td><td>{formatMoney(item.unitPrice)}</td><td>{formatMoney(item.totalPrice)}</td></tr>)}
+      {order.items.map(item=><tr key={item.id}><td data-label="الصنف">{item.productNameSnapshot}</td><td data-label="الكمية">{item.quantity}</td><td data-label="سعر الوحدة">{formatMoney(item.unitPrice)}</td><td data-label="الإجمالي">{formatMoney(item.totalPrice)}</td></tr>)}
      </tbody></table>
     </div>
     <div className={styles.total}><span>الإجمالي الفرعي: {formatMoney(order.subtotal)}</span><span>رسوم التوصيل: {formatMoney(order.deliveryFee)}</span><span>الإجمالي: {formatMoney(order.totalAmount)}</span></div>
