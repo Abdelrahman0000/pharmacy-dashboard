@@ -9,5 +9,4 @@ export const confirmDeliveryResponseSchema=z.object({invalidOtp:z.literal(false)
 export const failDeliveryResponseSchema=z.object({message:z.string(),order:z.object({id:z.number().int().positive(),status:z.literal('RETURNING')}).passthrough()}).passthrough()
 export const resendOtpResponseSchema=z.object({orderId:z.number().int().positive(),orderNumber:z.string(),resentAt:dateSchema}).passthrough()
 export const collectCashResponseSchema=z.object({message:z.string(),amount:z.union([z.string(),z.number()]),collectedAt:dateSchema,orderId:z.number().int().positive(),paymentStatus:z.literal('COLLECTED')}).passthrough()
-export const driverMessageSchema=messageSchema
 export type DeliveryFailureReason=typeof deliveryFailureReasons[number]

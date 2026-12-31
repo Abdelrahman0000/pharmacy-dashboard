@@ -25,9 +25,9 @@ export function DispatchPage(){
  const [selectedOrderIds,setSelectedOrderIds]=useState<number[]>([])
  const [driverId,setDriverId]=useState('')
  const [success,setSuccess]=useState<number|null>(null)
- const orders=useQuery({queryKey:['dispatch','orders',{branchId,page:pageNumber}],queryFn:()=>getOrders({page:pageNumber,limit:20,status:'READY_FOR_DELIVERY',branchId}),enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
- const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>getEligibleDrivers(branchId!),enabled:branchId!==undefined,retry:false})
- const create=useMutation({mutationFn:()=>createDeliveryTrip({branchId:branchId!,driverId:Number(driverId),orderIds:selectedOrderIds}),onSuccess:async trip=>{setSuccess(trip.id);setSelectedOrderIds([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['dispatch']})])},onError:async()=>{await Promise.all([client.invalidateQueries({queryKey:['dispatch','orders']}),client.invalidateQueries({queryKey:['dispatch','drivers']})])}})
+ const orders=useQuery({queryKey:['dispatch','orders',{branchId,page:pageNumber}],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getOrders({page:pageNumber,limit:20,status:'READY_FOR_DELIVERY',branchId})},enabled:branchId!==undefined,refetchInterval:20000,refetchIntervalInBackground:false,retry:false})
+ const drivers=useQuery({queryKey:['dispatch','drivers',branchId],queryFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return getEligibleDrivers(branchId)},enabled:branchId!==undefined,retry:false})
+ const create=useMutation({mutationFn:()=>{if(branchId===undefined)throw new Error('يجب اختيار فرع');return createDeliveryTrip({branchId,driverId:Number(driverId),orderIds:selectedOrderIds})},onSuccess:async trip=>{setSuccess(trip.id);setSelectedOrderIds([]);setDriverId('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['dispatch']})])},onError:async()=>{await Promise.all([client.invalidateQueries({queryKey:['dispatch','orders']}),client.invalidateQueries({queryKey:['dispatch','drivers']})])}})
  const rows=orders.data?.data??[]
  const eligibleDrivers=drivers.data??[]
  const changePage=(value:number)=>{const next=new URLSearchParams(params);if(value===1)next.delete('page');else next.set('page',String(value));setParams(next)}

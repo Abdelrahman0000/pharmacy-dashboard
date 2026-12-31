@@ -15,7 +15,7 @@ import {deliveryFailureReasons,type DeliveryFailureReason} from '../dispatch/del
 import {getOrder,markOrderReady,startPreparation} from './orders.api'
 import {formatDate,formatMoney,serviceLabel} from './order-format'
 import styles from './OrderDetailPage.module.css'
-type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'
+type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'|'resend'
 type DriverFormAction='confirm'|'fail'
 const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
@@ -120,13 +120,13 @@ export function OrderDetailPage(){
       <form onSubmit={event=>{event.preventDefault();driverMutation.mutate('fail')}}><label className={styles.formLabel} htmlFor="delivery-failure-reason">سبب تعذر التسليم</label><select id="delivery-failure-reason" value={failureReason} onChange={event=>setFailureReason(event.target.value as DeliveryFailureReason)}>{deliveryFailureReasons.map(reason=><option key={reason} value={reason}>{failureLabels[reason]}</option>)}</select><Field as="textarea" id="delivery-failure-notes" label="ملاحظات إضافية" value={failureNotes} onChange={event=>setFailureNotes(event.target.value)} maxLength={500}/><Button variant="danger" disabled={driverMutation.isPending}>تسجيل فشل التسليم</Button></form>
       <Button variant="secondary" onClick={()=>driverMutation.mutate('resend')} disabled={driverMutation.isPending}>إعادة إرسال رمز التأكيد</Button>
      </div>:null}
-     {trip.status==='IN_PROGRESS'&&(delivery.status==='DELIVERED'||delivery.status==='FAILED')?<div className={styles.actions}><Button variant="secondary" onClick={()=>setDriverAction('return')}>العودة إلى الفرع</Button><small>لا يمكن إنهاء العودة قبل إنهاء جميع طلبات الرحلة.</small></div>:null}
+     {trip.status==='IN_PROGRESS'&&(delivery.status==='FAILED'||delivery.status==='DELIVERED'&&(order.paymentMethod!=='CASH_ON_DELIVERY'||order.paymentStatus==='COLLECTED'))?<div className={styles.actions}><Button variant="secondary" onClick={()=>setDriverAction('return')}>العودة إلى الفرع</Button><small>لا يمكن إنهاء العودة قبل إنهاء جميع طلبات الرحلة.</small></div>:null}
      {trip.status==='RETURNING'?<Button onClick={()=>setDriverAction('complete')}>إنهاء الرحلة</Button>:null}
      {delivery.status==='DELIVERED'&&order.paymentStatus==='PENDING'?<Button onClick={()=>setDriverAction('collect')}>تسجيل تحصيل النقد</Button>:null}
      {driverMutation.isError?<p className={styles.error} role="alert">{apiMessage(driverMutation.error,'تعذر تنفيذ إجراء التوصيل. حدّث الطلب وتحقق من حالته.')}</p>:null}
      {driverMutation.isSuccess?<p className={styles.driverSuccess} role="status">تم تنفيذ الإجراء بنجاح وتحديث بيانات الطلب.</p>:null}
     </div>:null}
-    {delivery.failureReason?<p className={styles.error}>سبب فشل التوصيل: {delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
+    {delivery?.failureReason?<p className={styles.error}>سبب فشل التوصيل: {delivery.failureReason}{delivery.failureNotes?' · '+delivery.failureNotes:''}</p>:null}
    </section>
    <section className={styles.panel}>
     <h2>سجل الأحداث</h2>
