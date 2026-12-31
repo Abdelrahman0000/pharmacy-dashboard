@@ -50,6 +50,4 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - [Decisions](docs/DECISIONS.md)
 - [Gaps](docs/GAPS.md)
 - [Ideas](docs/IDEAS.md)
-- [Execution Playbook](docs/Pharmora_Dashboard_Playbook.pdf)
-
-The original execution playbook is included in `docs/Pharmora_Dashboard_Playbook.pdf`. Later owner decisions recorded in `docs/DECISIONS.md` take precedence where they explicitly amend its workflow.
+The supplied execution playbook remains the project authority. Its PDF binary is available in the source conversation but could not be committed through the available GitHub file-writing interface; later owner decisions recorded in `docs/DECISIONS.md` take precedence where they explicitly amend its workflow.
