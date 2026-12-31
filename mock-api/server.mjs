@@ -127,7 +127,7 @@ const server=createServer(async(req,res)=>{
    let body
    try{body=await readJson(req)}catch{return error(res,400,'Invalid request body')}
    if(!body||typeof body!=='object'||Array.isArray(body))return error(res,400,'Validation failed')
-   if(Object.keys(body).some(key=>key!=='otp')||typeof body.otp!=='string'||!/^\\d{6}$/.test(body.otp))return error(res,400,'Validation failed')
+   if(Object.keys(body).some(key=>key!=='otp')||typeof body.otp!=='string'||!/^\d{6}$/.test(body.otp))return error(res,400,'Validation failed')
    if(body.otp!=='123456')return error(res,401,'Invalid OTP')
    if(order.delivery.status!=='PICKED_UP'||order.status!=='OUT_FOR_DELIVERY')return error(res,409,'Delivery is not ready for confirmation')
    order.delivery.status='DELIVERED';order.delivery.completedAt=new Date().toISOString();order.delivery.confirmedAt=order.delivery.completedAt;order.delivery.confirmationMethod='OTP';order.status='DELIVERED';order.deliveredAt=order.delivery.completedAt
