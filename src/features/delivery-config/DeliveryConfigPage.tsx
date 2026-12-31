@@ -1,4 +1,4 @@
-import {useMemo,useState,type FormEvent} from 'react'
+import {useMemo,useState,type ChangeEvent,type FormEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
 import {Button} from '../../ui/Button/Button'
@@ -65,9 +65,9 @@ export function DeliveryConfigPage(){
   {isError?<ErrorState title="تعذر تحميل بيانات التوصيل" description={apiMessage(error)} onRetry={()=>void refresh()}/>:tab==='zones'?<DataTable columns={zoneColumns} rows={zones.data??[]} rowKey={row=>String(row.id)} loading={loading} empty={<EmptyState title="لا توجد مناطق توصيل" description="أضف مناطق التغطية المستخدمة في عناوين العملاء."/>}/>:<DataTable columns={rateColumns} rows={rates.data??[]} rowKey={row=>String(row.id)} loading={loading} empty={<EmptyState title="لا توجد أسعار توصيل" description="أضف سعرًا لكل تركيبة فرع ومنطقة وخدمة."/>}/>}
   <Dialog open={zoneOpen} onOpenChange={setZoneOpen} title={editingZone?'تعديل منطقة':'إضافة منطقة توصيل'}>
    <form className={styles.form} onSubmit={submitZone}>
-    <Field id="zone-governorate" label="المحافظة" value={zoneDraft.governorate} onChange={event=>setZoneDraft(value=>({...value,governorate:event.target.value}))} required/>
-    <Field id="zone-city" label="المدينة" value={zoneDraft.city} onChange={event=>setZoneDraft(value=>({...value,city:event.target.value}))} required/>
-    <Field id="zone-name" label="اسم المنطقة" value={zoneDraft.name} onChange={event=>setZoneDraft(value=>({...value,name:event.target.value}))} required/>
+    <Field id="zone-governorate" label="المحافظة" value={zoneDraft.governorate} onChange={(event:ChangeEvent<HTMLInputElement>)=>setZoneDraft(value=>({...value,governorate:event.target.value}))} required/>
+    <Field id="zone-city" label="المدينة" value={zoneDraft.city} onChange={(event:ChangeEvent<HTMLInputElement>)=>setZoneDraft(value=>({...value,city:event.target.value}))} required/>
+    <Field id="zone-name" label="اسم المنطقة" value={zoneDraft.name} onChange={(event:ChangeEvent<HTMLInputElement>)=>setZoneDraft(value=>({...value,name:event.target.value}))} required/>
     {zoneMutation.isError?<p className={styles.error}>{apiMessage(zoneMutation.error)}</p>:null}
     <Button type="submit" loading={zoneMutation.isPending}>حفظ المنطقة</Button>
    </form>
@@ -77,8 +77,8 @@ export function DeliveryConfigPage(){
     <Select label="الفرع" value={rateDraft.branchId?String(rateDraft.branchId):''} onChange={value=>setRateDraft(current=>({...current,branchId:Number(value)}))} options={activeBranches.map(branch=>({value:String(branch.id),label:branch.name}))} placeholder="اختر الفرع"/>
     <Select label="منطقة التوصيل" value={rateDraft.zoneId?String(rateDraft.zoneId):''} onChange={value=>setRateDraft(current=>({...current,zoneId:Number(value)}))} options={activeZones.map(zone=>({value:String(zone.id),label:zone.governorate+' · '+zone.city+' · '+zone.name}))} placeholder="اختر المنطقة"/>
     <Select label="نوع الخدمة" value={rateDraft.service} onChange={value=>setRateDraft(current=>({...current,service:value as 'STANDARD'|'EXPRESS'}))} options={[{value:'STANDARD',label:'عادي'},{value:'EXPRESS',label:'سريع'}]}/>
-    <Field id="rate-fee" label="رسوم التوصيل بالجنيه" type="number" min="0" step="0.01" value={String(rateDraft.fee)} onChange={event=>setRateDraft(current=>({...current,fee:Number(event.target.value)}))} required/>
-    <div className={styles.formGrid}><Field id="rate-min" label="أقل مدة بالدقائق" type="number" min="1" value={rateDraft.minMinutes===undefined?'':String(rateDraft.minMinutes)} onChange={event=>setRateDraft(current=>({...current,minMinutes:event.target.value?Number(event.target.value):undefined}))}/><Field id="rate-max" label="أقصى مدة بالدقائق" type="number" min="1" value={rateDraft.maxMinutes===undefined?'':String(rateDraft.maxMinutes)} onChange={event=>setRateDraft(current=>({...current,maxMinutes:event.target.value?Number(event.target.value):undefined}))}/></div>
+    <Field id="rate-fee" label="رسوم التوصيل بالجنيه" type="number" min="0" step="0.01" value={String(rateDraft.fee)} onChange={(event:ChangeEvent<HTMLInputElement>)=>setRateDraft(current=>({...current,fee:Number(event.target.value)}))} required/>
+    <div className={styles.formGrid}><Field id="rate-min" label="أقل مدة بالدقائق" type="number" min="1" value={rateDraft.minMinutes===undefined?'':String(rateDraft.minMinutes)} onChange={(event:ChangeEvent<HTMLInputElement>)=>setRateDraft(current=>({...current,minMinutes:event.target.value?Number(event.target.value):undefined}))}/><Field id="rate-max" label="أقصى مدة بالدقائق" type="number" min="1" value={rateDraft.maxMinutes===undefined?'':String(rateDraft.maxMinutes)} onChange={(event:ChangeEvent<HTMLInputElement>)=>setRateDraft(current=>({...current,maxMinutes:event.target.value?Number(event.target.value):undefined}))}/></div>
     {rateMutation.isError?<p className={styles.error}>{apiMessage(rateMutation.error)}</p>:null}
     <Button type="submit" loading={rateMutation.isPending} disabled={!rateDraft.branchId||!rateDraft.zoneId}>حفظ السعر</Button>
    </form>
