@@ -8,7 +8,7 @@
 ## Install
 
 ```bash
-npm ci
+npm ci --legacy-peer-deps
 cp .env.example .env
 ```
 
