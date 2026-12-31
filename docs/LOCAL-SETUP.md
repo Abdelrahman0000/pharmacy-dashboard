@@ -8,7 +8,7 @@
 ## Install
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 cp .env.example .env
 ```
 
@@ -34,19 +34,7 @@ Open a second terminal:
 npm run dev
 ```
 
-Vite serves the app at `http://localhost:5173` and proxies `/api/*` to the mock server by default.
-
-Verify the mock directly:
-
-```bash
-curl http://127.0.0.1:4000/branches
-```
-
-Verify the Vite proxy while the development server is running:
-
-```bash
-curl http://localhost:5173/api/branches
-```
+Vite serves the app at `http://localhost:5173` and proxies `/api/*` to the mock server by default. Open `http://localhost:5173/__kit` to inspect the development-only component kit.
 
 ## Quality checks
 
@@ -61,4 +49,4 @@ To use a local backend instead of the mock, set `VITE_DEV_API_TARGET` in `.env` 
 
 ## Playbook
 
-Follow the approved Pharmora Dashboard Execution Playbook. P0 is bootstrap only; do not add business screens or begin P1 in this phase.
+Follow the approved Pharmora Dashboard Execution Playbook. P1 adds the reusable design system only; no business screens or feature routes belong in this phase.
