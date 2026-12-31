@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type FormEvent} from 'react'
+import {useEffect,useMemo,useState,type ChangeEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {useBranch} from '../../app/branch-context'
 import {apiMessage} from '../../app/api'
@@ -98,8 +98,8 @@ export function SalesPage(){
   <PageHeader title="المبيعات والمرتجعات" description="إدارة فواتير البيع وإلغاء البيع وتسجيل مرتجعات الأصناف حسب صلاحيات الفرع." actions={canCreate&&tab==='sales'?<Button onClick={()=>{setInvoiceNumber('');setSaleItems([{productId:'',quantity:'1'}]);setSaleOpen(true)}}>فاتورة بيع جديدة</Button>:null}/>
   <div className={styles.tabs}><Button variant={tab==='sales'?'primary':'secondary'} onClick={()=>setTab('sales')}>المبيعات</Button><Button variant={tab==='returns'?'primary':'secondary'} onClick={()=>setTab('returns')}>المرتجعات</Button></div>
   <section className={styles.filters} aria-label="فلاتر المبيعات">
-   <label className={styles.filterField}><span>الفرع</span><select value={branchFilter} onChange={event=>setBranchFilter(event.target.value)}><option value="active">الفرع الحالي</option>{session?.branchScope==='ALL'?<option value="all">كل الفروع</option>:null}{branches.map(branch=><option key={branch.id} value={String(branch.id)}>{branch.name}</option>)}</select></label>
-   {tab==='sales'?<label className={styles.filterField}><span>الحالة</span><select value={statusFilter} onChange={event=>setStatusFilter(event.target.value)}><option value="">كل الحالات</option><option value="COMPLETED">مكتملة</option><option value="CANCELLED">ملغاة</option></select></label>:null}
+   <label className={styles.filterField}><span>الفرع</span><select value={branchFilter} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBranchFilter(event.target.value)}><option value="active">الفرع الحالي</option>{session?.branchScope==='ALL'?<option value="all">كل الفروع</option>:null}{branches.map(branch=><option key={branch.id} value={String(branch.id)}>{branch.name}</option>)}</select></label>
+   {tab==='sales'?<label className={styles.filterField}><span>الحالة</span><select value={statusFilter} onChange={(event:ChangeEvent<HTMLInputElement>)=>setStatusFilter(event.target.value)}><option value="">كل الحالات</option><option value="COMPLETED">مكتملة</option><option value="CANCELLED">ملغاة</option></select></label>:null}
   </section>
   {tab==='sales'?sales.isError?<ErrorState title={statusCode(sales.error)===403?'ليس لديك صلاحية عرض المبيعات':'تعذر تحميل المبيعات'} description={apiMessage(sales.error)} onRetry={()=>void sales.refetch()}/>:<>
    <p className={styles.summary}>{sales.isPending?'جارٍ تحميل المبيعات…':'إجمالي الفواتير: '+(sales.data?.meta.total??0).toLocaleString('ar-EG')}</p>
@@ -112,8 +112,8 @@ export function SalesPage(){
   </>}
   <Dialog open={saleOpen} onOpenChange={setSaleOpen} title="إنشاء فاتورة بيع">
    <form className={styles.form} onSubmit={event=>{event.preventDefault();saleMutation.mutate()}}>
-    <Field id="sale-invoice" label="رقم الفاتورة" value={invoiceNumber} onChange={event=>setInvoiceNumber(event.target.value)} required/>
-    {saleItems.map((item,index)=><div className={styles.itemRow} key={index}><Select label="المنتج" value={item.productId} onChange={value=>setSaleItems(current=>current.map((entry,i)=>i===index?{...entry,productId:value}:entry))} options={productOptions} placeholder="اختر المنتج"/><Field id={'sale-quantity-'+index} label="الكمية" type="number" min="1" value={item.quantity} onChange={event=>setSaleItems(current=>current.map((entry,i)=>i===index?{...entry,quantity:event.target.value}:entry))}/><Button type="button" variant="danger" disabled={saleItems.length===1} onClick={()=>setSaleItems(current=>current.filter((_,i)=>i!==index))}>حذف</Button></div>)}
+    <Field id="sale-invoice" label="رقم الفاتورة" value={invoiceNumber} onChange={(event:ChangeEvent<HTMLInputElement>)=>setInvoiceNumber(event.target.value)} required/>
+    {saleItems.map((item,index)=><div className={styles.itemRow} key={index}><Select label="المنتج" value={item.productId} onChange={value=>setSaleItems(current=>current.map((entry,i)=>i===index?{...entry,productId:value}:entry))} options={productOptions} placeholder="اختر المنتج"/><Field id={'sale-quantity-'+index} label="الكمية" type="number" min="1" value={item.quantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setSaleItems(current=>current.map((entry,i)=>i===index?{...entry,quantity:event.target.value}:entry))}/><Button type="button" variant="danger" disabled={saleItems.length===1} onClick={()=>setSaleItems(current=>current.filter((_,i)=>i!==index))}>حذف</Button></div>)}
     <Button type="button" variant="secondary" onClick={()=>setSaleItems(current=>[...current,{productId:'',quantity:'1'}])}>إضافة صنف</Button>
     {products.isError?<p className={styles.error}>{apiMessage(products.error,'تعذر تحميل المنتجات.')}</p>:null}
     {saleMutation.isError?<p className={styles.error} role="alert">{apiMessage(saleMutation.error)}</p>:null}
@@ -122,8 +122,8 @@ export function SalesPage(){
   </Dialog>
   <Dialog open={returnOpen} onOpenChange={setReturnOpen} title={'إنشاء مرتجع للفاتورة '+(selectedSale?.invoiceNumber??'')}>
    <form className={styles.form} onSubmit={event=>{event.preventDefault();returnMutation.mutate()}}>
-    <Field id="return-number" label="رقم المرتجع" value={returnNumber} onChange={event=>setReturnNumber(event.target.value)} required/>
-    {returnItems.map(item=><div className={styles.returnRow} key={item.salesItemId}><span>{item.name}<small>المتبقي للمرتجع: {item.remaining}</small></span><Field id={'return-quantity-'+item.salesItemId} label="الكمية" type="number" min="0" max={item.remaining} value={item.quantity} onChange={event=>setReturnItems(current=>current.map(entry=>entry.salesItemId===item.salesItemId?{...entry,quantity:event.target.value}:entry))} disabled={item.remaining===0}/></div>)}
+    <Field id="return-number" label="رقم المرتجع" value={returnNumber} onChange={(event:ChangeEvent<HTMLInputElement>)=>setReturnNumber(event.target.value)} required/>
+    {returnItems.map(item=><div className={styles.returnRow} key={item.salesItemId}><span>{item.name}<small>المتبقي للمرتجع: {item.remaining}</small></span><Field id={'return-quantity-'+item.salesItemId} label="الكمية" type="number" min="0" max={item.remaining} value={item.quantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setReturnItems(current=>current.map(entry=>entry.salesItemId===item.salesItemId?{...entry,quantity:event.target.value}:entry))} disabled={item.remaining===0}/></div>)}
     {saleReturnHistory.isError?<p className={styles.error}>{apiMessage(saleReturnHistory.error,'تعذر تحميل سجل المرتجعات السابقة.')}</p>:null}
     {returnMutation.isError?<p className={styles.error} role="alert">{apiMessage(returnMutation.error)}</p>:null}
     <Button type="submit" loading={returnMutation.isPending} disabled={returnMutation.isPending||saleReturnHistory.isPending}>تسجيل المرتجع</Button>
