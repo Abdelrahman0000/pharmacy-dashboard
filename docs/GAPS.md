@@ -14,3 +14,9 @@
 
 - Order detail intentionally presents the order's customer-facing address snapshot as an opaque API value; a structured address presentation is not assumed until its persisted JSON contract is confirmed.
 - Browser runtime verification and responsive screenshots for this phase remain outstanding owner verification evidence.
+
+## P4
+
+- Dashboard P4 requires backend BE-2 PR #31 to be merged and deployed before production integration can be verified. The dashboard mock and contract are implemented against the approved BE-2 contract.
+- Responsive shell and dispatch styles are implemented, but browser verification and screenshots at 390/820/1440 remain not verified until a browser session is available.
+- Dispatch does not show existing trip history because the backend has no trip-list read endpoint; P4 only creates trips and shows the immediate creation result.

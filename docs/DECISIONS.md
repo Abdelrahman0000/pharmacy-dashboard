@@ -29,3 +29,11 @@
 | Keep the selected branch in an AppShell context and include it in the orders query key and API filter. | Global mutable state or an independent branch selector in each feature. | The selected branch is a shell-level choice shared by work queues and detail navigation; the backend remains authoritative for branch authorization. | 2026-12-31 |
 | Validate list, detail, and mutation responses with Zod at the API boundary and preserve decimal money values as strings or numbers without coercing the response. | Trust inferred TypeScript types or silently normalize malformed responses. | Enforces the approved response-contract-first workflow and makes API drift visible. | 2026-12-31 |
 | Poll the orders list every 20 seconds and invalidate list/detail queries after successful status transitions. | WebSockets or optimistic status updates. | Matches the approved polling architecture and avoids showing a transition before the backend confirms it. | 2026-12-31 |
+
+## P4 delivery and responsive navigation
+
+| Decision | Alternatives | Reason | Date |
+| --- | --- | --- | --- |
+| Replace the icon-only narrow sidebar with a fixed, labeled bottom navigation at widths up to 760px; keep the full sidebar on larger screens. | Hide navigation labels in a 64px rail. | Preserves discoverability and usable touch targets on mobile without consuming the content width. | 2026-12-31 |
+| Build dispatch around the ready-orders queue, eligible-driver lookup, and atomic trip creation; keep the selected branch as shell state. | Simulate assignment locally or infer driver eligibility from order detail. | Backend eligibility and assignment are authoritative; the UI must not invent or cache eligibility. | 2026-12-31 |
+| Cap a dispatch selection at 10 unique orders and require a currently eligible driver before enabling creation. | Allow arbitrary batch sizes or optimistic assignment. | Mirrors the backend trip DTO and transaction rules. | 2026-12-31 |

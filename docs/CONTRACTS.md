@@ -65,3 +65,26 @@
 - The mock enforces the same role permissions, branch visibility, pagination, status filtering, 404 and 409 transition rules for the supported flows.
 - Mock monetary values are decimal strings and list responses use the backend `{ data, meta }` shape.
 - The mock is local development only and is not a production API contract.
+
+## Delivery dispatch
+
+### GET /delivery/drivers/eligible
+
+- Authentication: Bearer token.
+- Permission: `MANAGE_DELIVERY`.
+- Query: required positive integer `branchId`.
+- Branch scope: the actor must be allowed to manage the requested branch; COMPANY_OWNER may select any active branch.
+- Success: array of `{ id: number, name: string, phone: string | null }`, unique by user and sorted by name.
+- Eligibility: active user and role, active on-duty assignment at the branch, active `DELIVERY_AGENT` job title, and no trip in `PLANNED`, `IN_PROGRESS`, or `RETURNING`.
+- Errors: 400 invalid query; 401 unauthenticated; 403 missing permission or out-of-scope branch; 404 missing/inactive branch.
+
+### POST /delivery/trips
+
+- Authentication: Bearer token.
+- Permission: `MANAGE_DELIVERY`.
+- Request: `{ branchId: number, driverId: number, orderIds: number[] }`; order IDs must be unique, non-empty, and no more than 10.
+- Success: created trip with `id`, `branchId`, `driverId`, `status: PLANNED`, driver summary, and deliveries ordered by `stopOrder`.
+- Orders must belong to the branch, be `READY_FOR_DELIVERY`, and have a `WAITING_DRIVER` delivery with no trip.
+- A driver must satisfy the eligible-driver rule at transaction time.
+- Conflicts return 409; invalid payloads return 400.
+- The development mock uses fictional drivers and orders only and mirrors the eligibility and assignment state transitions.
