@@ -107,7 +107,7 @@
 
 - Permission: `PROCESS_DELIVERY_RETURNS`.
 - No request body.
-- Requires a failed delivery, a returning order and trip, and an active on-duty branch assignment for the receiver.
+- Requires a failed delivery and a returning order/trip. COMPANY_OWNER may process across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
 - The assigned driver cannot receive their own returned delivery.
 - Success returns `{ message, delivery, orderId }`.
 
@@ -118,3 +118,4 @@
 - Every allocation must be included exactly once; `damagedQuantity` must be between zero and the allocation quantity; notes are limited to 500 characters.
 - Success records inspection, releases allocations, removes damaged quantities from inventory, records damaged stock movements, and changes the order to `CANCELLED`.
 - The backend performs the final validation and transaction; the UI must not assume success.
+- COMPANY_OWNER may inspect across branches without a UserBranch assignment; every other role requires an active on-duty assignment for the trip branch.
