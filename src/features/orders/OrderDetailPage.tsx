@@ -2,6 +2,7 @@ import {useState,type ChangeEvent,type FormEvent} from 'react'
 import {useNavigate,useParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
+import {compactReference} from '../../app/reference-format'
 import {formatPhone} from '../../app/phone-format'
 import {useAuth} from '../auth/useAuth'
 import {Button} from '../../ui/Button/Button'
@@ -72,7 +73,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
  const showDriverConfirm=driverAction==='start'||driverAction==='return'||driverAction==='complete'||driverAction==='collect'
  const driverConfirmCopy:Record<'start'|'return'|'complete'|'collect',{title:string;description:string;label:string}>={start:{title:'بدء الرحلة؟',description:'سيتم بدء الرحلة ونقل طلباتها إلى خارج للتوصيل، وإرسال رموز التأكيد للعملاء عبر البريد الإلكتروني.',label:'بدء الرحلة'},return:{title:'العودة إلى الفرع؟',description:'تأكد من إنهاء كل الطلبات وتحصيل النقد من جميع الطلبات المدفوعة عند الاستلام. بعد بدء العودة لن يمكن تسجيل التحصيل من هذه الرحلة.',label:'تأكيد العودة'},complete:{title:'إنهاء الرحلة؟',description:'سيتم إغلاق الرحلة بعد استيفاء متطلبات إنهائها.',label:'إنهاء الرحلة'},collect:{title:'تأكيد تحصيل النقد؟',description:'سيتم تسجيل مبلغ الطلب كمحصّل. تأكد من استلام المبلغ من العميل.',label:'تأكيد التحصيل'}}
  return <>
-  {!embedded?<PageHeader title={order?'الطلب '+order.orderNumber:'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>:null}
+  {!embedded?<PageHeader title={order?'الطلب '+compactReference(order.orderNumber):'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>:null}
   {query.isPending?<div role="status" aria-busy="true">جارٍ تحميل تفاصيل الطلب…</div>:null}
   {order?<>
    <section className={styles.panel}>
