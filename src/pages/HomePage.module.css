@@ -29,7 +29,7 @@
 .barMeta span{min-width:0;color:var(--ink-700);overflow-wrap:anywhere}
 .barMeta strong{flex:0 0 auto;color:var(--ink-900);font-size:12px;font-variant-numeric:tabular-nums}
 .barTrack{height:8px;overflow:hidden;border-radius:8px;background:var(--paper)}
-.barTrack span{display:block;height:100%;border-radius:8px;background:#0B8F78;transition:width 220ms ease}.barRow:nth-child(3n+2) .barTrack span{background:#4779B8}.barRow:nth-child(3n) .barTrack span{background:#C17A36}
+.barTrack span{display:block;height:100%;border-radius:8px;background:var(--chart-sales);transition:width 220ms ease}.barRow:nth-child(3n+2) .barTrack span{background:var(--chart-orders)}.barRow:nth-child(3n) .barTrack span{background:var(--chart-units)}
 .dataNote{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--paper);color:var(--ink-700);font-size:12px;line-height:1.7}
 @media(max-width:1100px){.metricGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.analyticsHeader{align-items:flex-start}.metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.chartGrid{grid-template-columns:1fr}.chartPanel{padding:13px}.trendChart svg{height:150px}}
