@@ -1,4 +1,5 @@
-import {useState} from 'react'\nimport {ChevronDown} from 'lucide-react'
+import {useId,useState,type ReactNode} from 'react'
+import {ChevronDown' from 'lucide-react'
 import {useQuery} from '@tanstack/react-query'
 import {Link} from 'react-router-dom'
 import {useBranch} from '../app/branch-context'
@@ -29,7 +30,8 @@ function ChartPanel({title,children}:{title:string;children:ReactNode}){
  const contentId=useId()
  return <section className={styles.chartPanel}><div className={styles.chartPanelHeader}><h3>{title}</h3><button type="button" className={styles.chartToggle} aria-expanded={open} aria-controls={contentId} onClick={()=>setOpen(value=>!value)}><span>{open?'إخفاء':'عرض'}</span><ChevronDown size={18} aria-hidden="true"/></button></div>{open?<div id={contentId} className={styles.chartPanelContent}>{children}</div>:null}</section>
 }
-\nfunction TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];kind:'sales'|'orders'|'units'}){
+
+function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];kind:'sales'|'orders'|'units'}){
  const values=data.map(point=>kind==='sales'?point.sales:kind==='orders'?point.orders:point.units)
  const max=Math.max(...values,1)
  const points=values.map((value,index)=>`${data.length<=1?300:24+index*(552/(data.length-1))},${148-(value/max)*126}`).join(' ')
