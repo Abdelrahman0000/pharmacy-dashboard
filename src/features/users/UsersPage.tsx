@@ -25,7 +25,7 @@ export function UsersPage(){
   {key:'name',header:'الاسم',render:row=>row.name},
   {key:'email',header:'البريد الإلكتروني',render:row=>row.email},
   {key:'phone',header:'الهاتف',render:row=>row.phone?<bdi dir="ltr">{row.phone}</bdi>:'—'},
-  {key:'branches',header:'الفروع',render:row=>row.branches.map(branch=>'#'+branch.branchId).join('، ')||'—'},
+  {key:'branches',header:'الفروع',render:row=>row.branches.map(branch=>branch.branch.name).join('، ')||'—'},
   {key:'phoneVerified',header:'تأكيد الهاتف',render:row=><span className={row.isPhoneVerified?styles.verified:styles.unverified}>{row.isPhoneVerified?'مؤكد':'غير مؤكد'}</span>},
   {key:'status',header:'الحالة',render:row=><Status active={row.isActive}/>},
   ...(canViewDetails?[{key:'details',header:'التفاصيل',render:(row:ManagedUser)=><Button variant="secondary" onClick={()=>setSelectedId(row.id)}>عرض التفاصيل</Button>}]:[])
