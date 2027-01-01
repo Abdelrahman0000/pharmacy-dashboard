@@ -28,7 +28,7 @@ export function AccessControlPage(){
  const history=useQuery({queryKey:['access-control','role-history'],queryFn:getRoleHistory,enabled:session?.role.name==='COMPANY_OWNER'&&tab==='history',retry:false})
  const activeRole=useMemo(()=>roles.data?.find(role=>role.id===roleId)??roles.data?.find(role=>role.name!=='COMPANY_OWNER')??roles.data?.[0],[roles.data,roleId])
  useEffect(()=>{if(activeRole)setSelected(activeRole.permissions.map(item=>item.permissionId))},[activeRole])
- const refresh=async()=>{await Promise.all([client.invalidateQueries({queryKey:['access-control','roles']}),client.invalidateQueries({queryKey:['access-control','permissions']}),client.invalidateQueries({queryKey:['access-control','job-titles']}),client.invalidateQueries({queryKey:['access-control','role-history']})])}
+ const refresh=async()=>{await Promise.all([client.invalidateQueries({queryKey:['access-control','roles']}),client.invalidateQueries({queryKey:['access-control','permissions']}),client.invalidateQueries({queryKey:['access-control','job-titles']}),client.invalidateQueries({queryKey:['access-control','role-history']}),client.invalidateQueries({queryKey:['staff','available-job-titles']})])}
  const save=useMutation({mutationFn:()=>saveRolePermissions(activeRole!.id,selected),onSuccess:refresh})
  const create=useMutation({mutationFn:()=>createJobTitle({name:titleName.trim(),description:titleDescription.trim()||undefined}),onSuccess:async()=>{setTitleName('');setTitleDescription('');await refresh()}})
  const update=useMutation({mutationFn:()=>updateJobTitle(editingTitleId!,{name:editingTitleName.trim(),description:editingTitleDescription.trim()}),onSuccess:async()=>{setEditingTitleId(undefined);await refresh()}})
