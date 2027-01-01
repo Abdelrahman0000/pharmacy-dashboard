@@ -215,7 +215,7 @@ Contract source: `pharmacy-backend` main, commit `2589699f2317fed7a3eeba9f13a447
 
 - Permission: `VIEW_BATCHES`.
 - Returns visible batch records with `id`, `productId`, `batchNumber`, `expiryDate`, and product details.
-- The response does not include branch inventory quantity or unreserved quantity. The dashboard cannot reliably filter the picker by selected-branch availability; the stock request service validates branch/batch/quantity on submission and approval.
+- The response does not include branch inventory quantity or unreserved quantity. For stock-out and transfer selection, the dashboard uses `GET /inventory/stock-levels?branchId={id}&page={n}&limit=100` instead; it filters to positive `availableQuantity` (`quantity - reservedQuantity`) and prevents submitting a quantity above the currently reported amount. The backend remains authoritative and revalidates stock during processing.
 
 
 ## Inventory movements
