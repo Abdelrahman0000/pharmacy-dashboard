@@ -1,0 +1,40 @@
+import {useEffect,useMemo,useState} from 'react'
+import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
+import {useBranch} from '../../app/branch-context'
+import {apiMessage} from '../../app/api'
+import {getBranchSchedule,saveBranchSchedule} from './branch-schedule.api'
+import {Button} from '../../ui/Button/Button'
+import {PageHeader} from '../../ui/PageHeader/PageHeader'
+import {EmptyState} from '../../ui/EmptyState/EmptyState'
+import {ErrorState} from '../../ui/ErrorState/ErrorState'
+import styles from './BranchSchedulePage.module.css'
+const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']
+type Draft={isClosed:boolean;opensAt:string;closesAt:string}
+function toTime(minutes:number|null){if(minutes===null)return '09:00';return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}
+function toMinutes(value:string){const [hours,minutes]=value.split(':').map(Number);return hours*60+minutes}
+export function BranchSchedulePage(){
+ const {branchId}=useBranch()
+ const client=useQueryClient()
+ const [draft,setDraft]=useState<Draft[]>(days.map(()=>({isClosed:false,opensAt:'09:00',closesAt:'21:00'})))
+ const schedule=useQuery({queryKey:['branch-schedule',branchId],queryFn:()=>getBranchSchedule(branchId!),enabled:branchId!==undefined,retry:false})
+ useEffect(()=>{if(schedule.data){setDraft(days.map((_,index)=>{const item=schedule.data.find(entry=>entry.dayOfWeek===index);return item?{isClosed:item.isClosed,opensAt:toTime(item.opensAtMinutes),closesAt:toTime(item.closesAtMinutes)}:{isClosed:false,opensAt:'09:00',closesAt:'21:00'}}))}},[schedule.data])
+ const save=useMutation({mutationFn:()=>saveBranchSchedule(branchId!,draft.map((item,dayOfWeek)=>({dayOfWeek,date:null,isClosed:item.isClosed,opensAtMinutes:item.isClosed?null:toMinutes(item.opensAt),closesAtMinutes:item.isClosed?null:toMinutes(item.closesAt),note:null}))),onSuccess:async()=>{await client.invalidateQueries({queryKey:['branch-schedule',branchId]})}})
+ const exceptions=useMemo(()=>schedule.data?.filter(item=>item.date!==null)??[],[schedule.data])
+ if(branchId===undefined)return <EmptyState title="اختر فرعًا أولًا" description="حدد الفرع من الشريط العلوي لإدارة ساعات عمله."/>
+ return <>
+  <PageHeader title="ساعات عمل الفرع" description="حدد مواعيد العمل الأسبوعية للفرع الحالي. يمكن إضافة الإغلاقات والاستثناءات بتاريخ محدد من إعدادات الفروع." actions={<Button onClick={()=>save.mutate()} loading={save.isPending} disabled={schedule.isPending||schedule.isError}>حفظ المواعيد</Button>}/>
+  {schedule.isError?<ErrorState title="تعذر تحميل ساعات العمل" description={apiMessage(schedule.error)} onRetry={()=>void schedule.refetch()}/>:null}
+  {schedule.isPending?<p role="status">جارٍ تحميل المواعيد…</p>:<section className={styles.panel}>
+   <div className={styles.heading}><strong>المواعيد الأسبوعية</strong><span>التوقيت المحلي للفرع</span></div>
+   {draft.map((item,index)=><div className={styles.day} key={days[index]}>
+    <strong>{days[index]}</strong>
+    <label className={styles.closed}><input type="checkbox" checked={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,isClosed:event.target.checked}:value))}/> مغلق</label>
+    <label>من<input type="time" value={item.opensAt} disabled={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,opensAt:event.target.value}:value))}/></label>
+    <label>إلى<input type="time" value={item.closesAt} disabled={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,closesAt:event.target.value}:value))}/></label>
+   </div>)}
+   {save.isError?<p className={styles.error} role="alert">{apiMessage(save.error)}</p>:null}
+   {save.isSuccess?<p className={styles.success} role="status">تم حفظ مواعيد الفرع.</p>:null}
+  </section>}
+  <section className={styles.panel}><div className={styles.heading}><strong>استثناءات التواريخ</strong><span>{exceptions.length} استثناء مسجل</span></div><p className={styles.note}>تُحفظ الاستثناءات في النظام عبر API الفروع، لكن تحريرها من لوحة التحكم سيُضاف في خطوة مستقلة حتى لا يتم حذفها عند حفظ الجدول الأسبوعي.</p>{exceptions.length?exceptions.map(item=><p key={item.id}>{new Date(item.date!).toLocaleDateString('ar-EG')} · {item.isClosed?'مغلق':toTime(item.opensAtMinutes)+' – '+toTime(item.closesAtMinutes)}</p>):<p>لا توجد استثناءات مسجلة.</p>}</section>
+ </>
+}
