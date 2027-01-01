@@ -244,13 +244,13 @@ The following contracts are implemented on open backend pull requests and must n
 - `GET /branches/:id/schedule`: read the selected branch's weekly and date-specific schedule.
 - `PUT /branches/:id/schedule`: atomically replace the schedule with entries containing exactly one of `dayOfWeek` (0–6) or `date` (`YYYY-MM-DD`), `isClosed`, optional opening/closing minute values, and optional note. Access is limited to the company owner or a user assigned to the branch with `MANAGE_BRANCHES`.
 
-### Owner access control — backend PR #40
+### Owner access control — backend PR #43
 
 - `GET /access-control/roles` and `GET /access-control/permissions`: list roles and permissions for the company owner.
 - `PUT /access-control/roles/:id/permissions`: replace a role's permission IDs atomically; the company-owner role is protected.
 - `GET /access-control/job-titles`, `POST /access-control/job-titles`, `PATCH /access-control/job-titles/:id`, and `DELETE /access-control/job-titles/:id`: manage job titles.
 - `GET /access-control/role-history?userId={id}`: latest 200 role-change records with old/new roles and actor.
 
-### Operational reports — backend PR #41
+### Operational reports — backend PR #43
 
 - `GET /reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD&branchId={id}`: requires `VIEW_SALES`. Returns sales totals/count/average, returns totals/count, order counts by status, and sales totals by branch. Defaults to the latest 30 calendar days when dates are omitted.
