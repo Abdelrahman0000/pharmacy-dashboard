@@ -34,6 +34,7 @@ export const dashboardSummarySchema=z.object({
   orderCount:z.number().int().nonnegative(),
   activeStaff:z.number().int().nonnegative().nullable(),
   activeBranches:z.number().int().nonnegative().nullable(),
+  inactiveBranches:z.number().int().nonnegative().nullable(),
   activeSuppliers:z.number().int().nonnegative().nullable(),
   newCustomers:z.number().int().nonnegative().nullable(),
   uniqueCustomers:z.number().int().nonnegative().nullable(),
@@ -62,6 +63,7 @@ export const dashboardSummarySchema=z.object({
   ordersByStatus:z.array(z.object({status:z.string(),count:z.number()})),
   salesByBranch:z.array(z.object({branchId:z.number(),branchName:z.string(),salesCount:z.number(),salesTotal:z.number()})),
   staffByRole:z.array(z.object({role:z.string(),count:z.number()})),
+  branchesByStatus:z.array(z.object({status:z.string(),count:z.number()})),
   tripsByStatus:z.array(z.object({status:z.string(),count:z.number()}))
  })
 })
