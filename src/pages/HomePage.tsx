@@ -63,7 +63,7 @@ export function HomePage(){
   {label:'عدد عمليات المرتجع',value:metrics.returnsCount.toLocaleString('ar-EG'),hint:`${metrics.returnedUnits.toLocaleString('ar-EG')} وحدة مرتجعة`},
   {label:'عدد الوحدات المباعة',value:metrics.soldUnits.toLocaleString('ar-EG'),hint:`صافي الوحدات بعد المرتجعات: ${metrics.netUnits.toLocaleString('ar-EG')}`},
   {label:'عمليات البيع',value:metrics.salesCount.toLocaleString('ar-EG'),hint:`متوسط البيع ${money(metrics.averageSale)}`},
-  {label:'الطلبات',value:metrics.orderCount.toLocaleString('ar-EG'),hint:'إجمالي الطلبات خلال الفترة'},
+  ...(metrics.orderCount===null?[]:[{label:'الطلبات',value:metrics.orderCount.toLocaleString('ar-EG'),hint:'إجمالي الطلبات خلال الفترة'}]),
   ...(metrics.activeStaff===null?[]:[{label:'الموظفون النشطون',value:metrics.activeStaff.toLocaleString('ar-EG'),hint:'ضمن نطاق الفروع المسموح'}]),
   ...(metrics.activeBranches===null?[]:[{label:'الفروع النشطة',value:metrics.activeBranches.toLocaleString('ar-EG'),hint:`فروع غير نشطة: ${metrics.inactiveBranches??0}`}]),
   ...(metrics.totalStockUnits===null?[]:[{label:'إجمالي وحدات المخزون',value:metrics.totalStockUnits.toLocaleString('ar-EG'),hint:`محجوز: ${metrics.reservedStockUnits?.toLocaleString('ar-EG')??'—'}` }]),
