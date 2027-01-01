@@ -51,7 +51,7 @@ export function DispatchPage(){
   <section className={styles.panel}>
    <div className={styles.sectionHeading}><div><h2>تعيين المندوب</h2><p>المندوب يجب أن يكون على رأس العمل ولا يملك رحلة نشطة.</p></div><span>{eligibleDrivers.length} متاح</span></div>
    {drivers.isPending?<p role="status" aria-busy="true">جارٍ تحميل المندوبين المؤهلين…</p>:null}
-   {!drivers.isPending&&!drivers.isError&&!eligibleDrivers.length?<EmptyState title="لا يوجد مندوب مؤهل" description="تأكد من وجود موظف بعنوان DELIVERY_AGENT، وتعيينه للفرع ووضعه على رأس العمل."/>:null}
+   {!drivers.isPending&&!drivers.isError&&!eligibleDrivers.length?<EmptyState title="لا يوجد مندوب مؤهل" description="تأكد من وجود موظف بمسمى مندوب توصيل، وتعيينه للفرع ووضعه على رأس العمل."/>:null}
    <label className={styles.driverField}>مندوب التوصيل<select value={driverId} onChange={event=>setDriverId(event.target.value)} disabled={drivers.isPending||!eligibleDrivers.length}><option value="">اختر المندوب</option>{eligibleDrivers.map(driver=><option key={driver.id} value={driver.id}>{driver.name}{driver.phone?' · '+driver.phone:''}</option>)}</select></label>
    <div className={styles.actions}><Button onClick={()=>create.mutate()} disabled={create.isPending||selectedOrderIds.length===0||!driverId||!session?.permissions.includes('MANAGE_DELIVERY')||drivers.isError||orders.isError}>{create.isPending?'جارٍ إنشاء الرحلة…':'إنشاء الرحلة'}</Button><span>الرحلة الواحدة تقبل 10 طلبات كحد أقصى.</span></div>
    {create.isError?<p className={styles.error} role="alert">{apiMessage(create.error,'تعذر إنشاء الرحلة. حدّث البيانات وحاول مرة أخرى.')}</p>:null}

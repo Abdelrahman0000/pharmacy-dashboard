@@ -49,7 +49,7 @@ export function CatalogManagementPage(){
  const productColumns:Column<CatalogProduct>[]=[
   {key:'name',header:'المنتج',render:row=><div className={styles.primaryCell}><strong>{row.name}</strong><small>{row.activeIngredient} · {row.strength} · {row.dosageForm}</small></div>},
   {key:'manufacturer',header:'الشركة',render:row=>row.manufacturer},
-  {key:'barcode',header:'الباركود',render:row=>row.barcode??'—'},
+  {key:'barcode',header:'الباركود',render:row=>row.barcode??'غير مسجل'},
   {key:'categories',header:'التصنيفات',render:row=>row.categories.map(category=>category.nameAr).join('، ')||'—'},
   {key:'status',header:'الحالة',render:row=><Active value={row.isActive}/>},
   {key:'actions',header:'الإجراءات',render:row=><div className={styles.actions}><Button variant="secondary" onClick={()=>{setEditingProduct(row);setProductDraft({name:row.name,barcode:row.barcode??'',activeIngredient:row.activeIngredient,strength:row.strength,dosageForm:row.dosageForm,manufacturer:row.manufacturer,imageUrl:row.imageUrl??'',categoryIds:row.categories.map(category=>category.id)});setProductOpen(true)}}>تعديل</Button><Button variant={row.isActive?'danger':'secondary'} onClick={()=>productStatus.mutate({id:row.id,active:!row.isActive})} disabled={productStatus.isPending}>{row.isActive?'تعطيل':'تفعيل'}</Button></div>}
