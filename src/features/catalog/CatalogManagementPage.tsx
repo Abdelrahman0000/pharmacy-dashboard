@@ -9,6 +9,7 @@ import {EmptyState} from '../../ui/EmptyState/EmptyState'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {Field} from '../../ui/Field/Field'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
+import {Pagination} from '../../ui/Pagination/Pagination'
 import type {CatalogBranch,CatalogCategory,CatalogProduct} from './catalog.schema'
 import {createCatalogBranch,createCatalogCategory,createCatalogProduct,getCatalogBranches,getCatalogCategories,getCatalogProducts,setBranchActive,setCategoryActive,setProductActive,updateCatalogBranch,updateCatalogCategory,updateCatalogProduct,type BranchPayload,type CategoryPayload,type ProductPayload} from './catalog.api'
 import styles from './CatalogManagementPage.module.css'
@@ -32,6 +33,8 @@ export function CatalogManagementPage(){
  const [productDraft,setProductDraft]=useState<ProductPayload>(emptyProduct())
  const [categoryDraft,setCategoryDraft]=useState<CategoryPayload>(emptyCategory())
  const [branchDraft,setBranchDraft]=useState<BranchPayload>(emptyBranch())
+ const [search,setSearch]=useState('')
+ const [page,setPage]=useState(1)
  const products=useQuery({queryKey:['catalog-products'],queryFn:getCatalogProducts,enabled:Boolean(session?.permissions.includes('MANAGE_PRODUCTS')),retry:false})
  const categories=useQuery({queryKey:['catalog-categories'],queryFn:getCatalogCategories,enabled:Boolean(session?.permissions.includes('MANAGE_PRODUCTS')),retry:false})
  const branches=useQuery({queryKey:['catalog-branches'],queryFn:getCatalogBranches,enabled:Boolean(session?.permissions.includes('MANAGE_BRANCHES')),retry:false})
@@ -66,6 +69,10 @@ export function CatalogManagementPage(){
  ]
  const error=products.isError?products.error:categories.isError?categories.error:branches.isError?branches.error:undefined
  const activeRows=tab==='products'?products.data??[]:tab==='categories'?categories.data??[]:branches.data??[]
+ const filteredRows=useMemo(()=>{const term=search.trim().toLocaleLowerCase();if(!term)return activeRows;return activeRows.filter(row=>{const value=tab==='products'?`${(row as CatalogProduct).name} ${(row as CatalogProduct).activeIngredient} ${(row as CatalogProduct).manufacturer} ${(row as CatalogProduct).barcode??''}`:tab==='categories'?`${(row as CatalogCategory).nameAr} ${(row as CatalogCategory).nameEn} ${(row as CatalogCategory).key}`:`${(row as CatalogBranch).name} ${(row as CatalogBranch).address}`;return value.toLocaleLowerCase().includes(term)})},[activeRows,search,tab])
+ const pageSize=15
+ const totalPages=Math.max(1,Math.ceil(filteredRows.length/pageSize))
+ const visibleRows=filteredRows.slice((page-1)*pageSize,page*pageSize)
  const loading=tab==='products'?products.isPending:tab==='categories'?categories.isPending:branches.isPending
  const columns=tab==='products'?productColumns:tab==='categories'?categoryColumns:branchColumns
  const canManageBranches=session?.permissions.includes('MANAGE_BRANCHES')??false
@@ -75,8 +82,8 @@ export function CatalogManagementPage(){
  function submitBranch(event:FormEvent<HTMLFormElement>){event.preventDefault();branchMutation.mutate()}
  return <>
   <PageHeader title="إدارة الكتالوج والفروع" description="إدارة المنتجات والتصنيفات والفروع الرئيسية، مع تفعيل وتعطيل السجلات." actions={showCreate?<Button onClick={()=>{if(tab==='products'){setEditingProduct(null);setProductDraft(emptyProduct());setProductOpen(true)}else if(tab==='categories'){setEditingCategory(null);setCategoryDraft(emptyCategory());setCategoryOpen(true)}else{setEditingBranch(null);setBranchDraft(emptyBranch());setBranchOpen(true)}}}>إضافة جديد</Button>:null}/>
-  <div className={styles.tabs}><Button variant={tab==='products'?'primary':'secondary'} onClick={()=>setTab('products')}>المنتجات</Button><Button variant={tab==='categories'?'primary':'secondary'} onClick={()=>setTab('categories')}>التصنيفات</Button>{canManageBranches?<Button variant={tab==='branches'?'primary':'secondary'} onClick={()=>setTab('branches')}>الفروع</Button>:null}</div>
-  {error?<ErrorState title="تعذر تحميل بيانات الإدارة" description={apiMessage(error)} onRetry={()=>void refresh()}/>:<DataTable columns={columns as Column<typeof activeRows[number]>[]} rows={activeRows} rowKey={row=>String(row.id)} loading={loading} empty={<EmptyState title="لا توجد بيانات" description="لم يتم تسجيل عناصر في هذا القسم بعد."/>}/>}
+  <div className={styles.tabs}><Button variant={tab==='products'?'primary':'secondary'} onClick={()=>{setTab('products');setSearch('');setPage(1)}}>المنتجات</Button><Button variant={tab==='categories'?'primary':'secondary'} onClick={()=>{setTab('categories');setSearch('');setPage(1)}}>التصنيفات</Button>{canManageBranches?<Button variant={tab==='branches'?'primary':'secondary'} onClick={()=>{setTab('branches');setSearch('');setPage(1)}}>الفروع</Button>:null}</div>
+  {error?<ErrorState title="تعذر تحميل بيانات الإدارة" description={apiMessage(error)} onRetry={()=>void refresh()}/>:<><Field id="catalog-search" label={tab==='products'?'بحث باسم المنتج أو المادة الفعالة أو الباركود':tab==='categories'?'بحث باسم التصنيف':'بحث باسم الفرع أو العنوان'} value={search} onChange={event=>{setSearch(event.target.value);setPage(1)}}/><DataTable columns={columns as Column<typeof activeRows[number]>[]} rows={visibleRows} rowKey={row=>String(row.id)} loading={loading} empty={<EmptyState title="لا توجد بيانات مطابقة" description="غيّر عبارة البحث أو أزلها لعرض جميع العناصر."/>}/>{totalPages>1?<Pagination page={page} totalPages={totalPages} onChange={setPage}/>:null}</>}
   <Dialog open={productOpen} onOpenChange={setProductOpen} title={editingProduct?'تعديل منتج':'إضافة منتج'}>
    <form className={styles.form} onSubmit={submitProduct}>
     <Field id="catalog-product-name" label="اسم المنتج" value={productDraft.name} onChange={(event:ChangeEvent<HTMLInputElement>)=>setProductDraft(value=>({...value,name:event.target.value}))} required/>
