@@ -8,7 +8,6 @@ import {DataTable,type Column} from '../../ui/DataTable/DataTable'
 import {ErrorState} from '../../ui/ErrorState/ErrorState'
 import {EmptyState} from '../../ui/EmptyState/EmptyState'
 import {Button} from '../../ui/Button/Button'
-import styles from './DispatchPage.module.css'
 const statuses:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جارية',RETURNING:'عودة للفرع',COMPLETED:'مكتملة',CANCELLED:'ملغاة'}
 function date(value:string){return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
 export function DeliveryTripsPage(){
