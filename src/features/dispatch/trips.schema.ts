@@ -15,7 +15,7 @@ const stopSchema=z.object({
   paymentMethod:z.string()
  }).passthrough()
 }).passthrough()
-const tripSchema=z.object({
+export const deliveryTripSchema=z.object({
  id:z.number().int().positive(),
  branchId:z.number().int().positive(),
  status:z.enum(['PLANNED','IN_PROGRESS','RETURNING','COMPLETED','CANCELLED']),
@@ -26,5 +26,5 @@ const tripSchema=z.object({
  driver:z.object({id:z.number().int(),name:z.string(),phone:z.string().nullable()}),
  deliveries:z.array(stopSchema)
 }).passthrough()
-export const deliveryTripListSchema=z.array(tripSchema)
-export type DeliveryTrip=z.infer<typeof tripSchema>
+export const deliveryTripListSchema=z.array(deliveryTripSchema)
+export type DeliveryTrip=z.infer<typeof deliveryTripSchema>
