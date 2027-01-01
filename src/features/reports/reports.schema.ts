@@ -31,7 +31,7 @@ export const dashboardSummarySchema=z.object({
   grossProfit:nullableNumericValue,
   grossProfitAfterReturns:nullableNumericValue,
   costCoveragePercent:z.number().min(0).max(100),
-  orderCount:z.number().int().nonnegative(),
+  orderCount:z.number().int().nonnegative().nullable(),
   activeStaff:z.number().int().nonnegative().nullable(),
   activeBranches:z.number().int().nonnegative().nullable(),
   inactiveBranches:z.number().int().nonnegative().nullable(),
