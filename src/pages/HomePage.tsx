@@ -24,9 +24,9 @@ const roleLabels:Record<string,string>={EMPLOYEE:'موظفون',BRANCH_MANAGER:'
 const tripLabels:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جارية',RETURNING:'عائدة',COMPLETED:'مكتملة',CANCELLED:'ملغاة'}
 
 
-function ChartPanel({title,children}:{title:string;children:React.ReactNode}){
+function ChartPanel({title,children}:{title:string;children:ReactNode}){
  const [open,setOpen]=useState(true)
- const contentId=React.useId()
+ const contentId=useId()
  return <section className={styles.chartPanel}><div className={styles.chartPanelHeader}><h3>{title}</h3><button type="button" className={styles.chartToggle} aria-expanded={open} aria-controls={contentId} onClick={()=>setOpen(value=>!value)}><span>{open?'إخفاء':'عرض'}</span><ChevronDown size={18} aria-hidden="true"/></button></div>{open?<div id={contentId} className={styles.chartPanelContent}>{children}</div>:null}</section>
 }
 \nfunction TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];kind:'sales'|'orders'|'units'}){
