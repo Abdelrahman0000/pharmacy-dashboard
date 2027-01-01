@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
+import {formatPhone} from '../../app/phone-format'
 import {useBranch} from '../../app/branch-context'
 import {useAuth} from '../auth/useAuth'
 import {getOrders} from '../orders/orders.api'
@@ -43,7 +44,7 @@ export function DispatchPage(){
    <p className={styles.notice}>قد تظل الطلبات المسندة إلى رحلة ظاهرة في هذه القائمة حتى يبدأ المندوب الرحلة. يعتمد الإسناد النهائي على حالة الطلب في الخادم.</p>
    {orders.isPending?<p role="status" aria-busy="true">جارٍ تحميل الطلبات الجاهزة…</p>:null}
    {!orders.isPending&&!orders.isError&&!rows.length?<EmptyState title="لا توجد طلبات جاهزة" description="ستظهر هنا الطلبات بعد اكتمال تجهيزها في هذا الفرع."/>:null}
-   {rows.length>0?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>اختيار</th><th>رقم الطلب</th><th>العميل</th><th>الخدمة</th><th>الأصناف</th><th>الإجمالي</th><th>تاريخ الطلب</th></tr></thead><tbody>{rows.map(order=><tr key={order.id}><td data-label="اختيار"><input type="checkbox" aria-label={'اختيار الطلب '+order.orderNumber} checked={selectedOrderIds.includes(order.id)} disabled={!selectedOrderIds.includes(order.id)&&selectedOrderIds.length>=10} onChange={event=>toggleOrder(order.id,event.target.checked)}/></td><td data-label="رقم الطلب"><Link to={'/orders/'+order.id}>{order.orderNumber}</Link></td><td data-label="العميل">{order.user.name}<small>{order.recipientPhone}</small></td><td data-label="الخدمة">{serviceLabel(order.service)}</td><td data-label="الأصناف">{order._count.items}</td><td data-label="الإجمالي">{formatMoney(order.totalAmount)}</td><td data-label="تاريخ الطلب">{formatDate(order.placedAt)}</td></tr>)}</tbody></table></div>:null}
+   {rows.length>0?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>اختيار</th><th>رقم الطلب</th><th>العميل</th><th>الخدمة</th><th>الأصناف</th><th>الإجمالي</th><th>تاريخ الطلب</th></tr></thead><tbody>{rows.map(order=><tr key={order.id}><td data-label="اختيار"><input type="checkbox" aria-label={'اختيار الطلب '+order.orderNumber} checked={selectedOrderIds.includes(order.id)} disabled={!selectedOrderIds.includes(order.id)&&selectedOrderIds.length>=10} onChange={event=>toggleOrder(order.id,event.target.checked)}/></td><td data-label="رقم الطلب"><Link to={'/orders/'+order.id}>{order.orderNumber}</Link></td><td data-label="العميل">{order.user.name}<small><bdi dir="ltr">{formatPhone(order.recipientPhone)}</bdi></small></td><td data-label="الخدمة">{serviceLabel(order.service)}</td><td data-label="الأصناف">{order._count.items}</td><td data-label="الإجمالي">{formatMoney(order.totalAmount)}</td><td data-label="تاريخ الطلب">{formatDate(order.placedAt)}</td></tr>)}</tbody></table></div>:null}
    {orders.data&&orders.data.meta.totalPages>1?<div className={styles.pagination}><Pagination page={orders.data.meta.page} totalPages={orders.data.meta.totalPages} onChange={changePage}/></div>:null}
    <div className={styles.selection}><span>المحدد: {selectedOrderIds.length} / 10</span><button type="button" className={styles.textButton} onClick={()=>setSelectedOrderIds([])} disabled={!selectedOrderIds.length}>مسح التحديد</button></div>
   </section>

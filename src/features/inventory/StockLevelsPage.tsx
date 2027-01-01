@@ -51,7 +51,7 @@ export function StockLevelsPage(){
   {key:'quantity',header:'الرصيد الفعلي',render:row=>row.quantity.toLocaleString('ar-EG')},
   {key:'reserved',header:'محجوز',render:row=>row.reservedQuantity.toLocaleString('ar-EG')},
   {key:'available',header:'المتاح',render:row=><strong>{row.availableQuantity.toLocaleString('ar-EG')}</strong>},
-  {key:'expiry',header:'الصلاحية',render:row=><div className={styles.expiry}><span>{formatDate(row.expiryDate)}</span><small>{row.daysToExpiry<0?'منتهي منذ '+Math.abs(row.daysToExpiry)+' يوم': 'متبقي '+row.daysToExpiry+' يوم'}</small></div>},
+  {key:'expiry',header:'الصلاحية',render:row=><div className={styles.expiry}><span>{formatDate(row.expiryDate)}</span><small>{row.daysToExpiry<0?'منتهي منذ '+Math.abs(row.daysToExpiry).toLocaleString('ar-EG')+' يوم': 'متبقي '+row.daysToExpiry.toLocaleString('ar-EG')+' يوم'}</small></div>},
   {key:'status',header:'الحالة',render:row=><Status row={row}/>},
   ...(canManageBatches?[{key:'actions',header:'الإجراءات',render:(row:StockLevel)=><Button variant="secondary" onClick={()=>{setEditingBatch(row);setBatchNumber(row.batchNumber);setExpiryDate(dateInput(row.expiryDate));batchMutation.reset()}}>تعديل التشغيلة</Button>}]:[])
  ]

@@ -1,6 +1,7 @@
 import {useMemo,useState,type ChangeEvent} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
+import {formatPhone,isValidEgyptianPhone} from '../../app/phone-format'
 import {useAuth} from '../auth/useAuth'
 import {Button} from '../../ui/Button/Button'
 import {DataTable,type Column} from '../../ui/DataTable/DataTable'
@@ -24,8 +25,8 @@ export function UsersPage(){
  const columns:Column<ManagedUser>[]=[
   {key:'name',header:'الاسم',render:row=>row.name},
   {key:'email',header:'البريد الإلكتروني',render:row=>row.email},
-  {key:'phone',header:'الهاتف',render:row=>row.phone??'—'},
-  {key:'branches',header:'الفروع',render:row=>row.branches.map(branch=>'#'+branch.branchId).join('، ')||'—'},
+  {key:'phone',header:'الهاتف',render:row=>row.phone?<span className={!isValidEgyptianPhone(row.phone)?styles.invalidPhone:undefined}><bdi dir="ltr">{formatPhone(row.phone)}</bdi>{!isValidEgyptianPhone(row.phone)?<small> · رقم يحتاج مراجعة</small>:null}</span>:'—'},
+  {key:'branches',header:'الفروع',render:row=>row.branches.map(branch=>branch.branch.name).join('، ')||'—'},
   {key:'phoneVerified',header:'تأكيد الهاتف',render:row=><span className={row.isPhoneVerified?styles.verified:styles.unverified}>{row.isPhoneVerified?'مؤكد':'غير مؤكد'}</span>},
   {key:'status',header:'الحالة',render:row=><Status active={row.isActive}/>},
   ...(canViewDetails?[{key:'details',header:'التفاصيل',render:(row:ManagedUser)=><Button variant="secondary" onClick={()=>setSelectedId(row.id)}>عرض التفاصيل</Button>}]:[])
@@ -35,7 +36,7 @@ export function UsersPage(){
   <div className={styles.toolbar}><Field id="users-search" label="بحث بالاسم أو البريد أو الهاتف أو رقم الحساب" value={search} onChange={(event:ChangeEvent<HTMLInputElement>)=>setSearch(event.target.value)}/><span>{rows.length.toLocaleString('ar-EG')} مستخدم</span></div>
   {users.isError?<ErrorState title="تعذر تحميل المستخدمين" description={apiMessage(users.error)} onRetry={()=>void users.refetch()}/>:<DataTable columns={columns} rows={rows} rowKey={row=>String(row.id)} loading={users.isPending} empty={<EmptyState title="لا يوجد مستخدمون" description="لا توجد حسابات ضمن نطاق الفروع المسموح به."/>}/>}
   <Dialog open={Boolean(selectedId)} onOpenChange={open=>{if(!open)setSelectedId(undefined)}} title="تفاصيل المستخدم">
-   {details.isError?<ErrorState title="تعذر تحميل التفاصيل" description={apiMessage(details.error)} onRetry={()=>void details.refetch()}/>:details.isPending?<p>جارٍ تحميل التفاصيل…</p>:details.data?<dl className={styles.details}><div><dt>رقم الحساب</dt><dd>{details.data.id}</dd></div><div><dt>الاسم</dt><dd>{details.data.name}</dd></div><div><dt>البريد الإلكتروني</dt><dd>{details.data.email}</dd></div><div><dt>الهاتف</dt><dd>{details.data.phone??'—'}</dd></div><div><dt>الحالة</dt><dd>{details.data.isActive?'نشط':'متوقف'}</dd></div><div><dt>تأكيد الهاتف</dt><dd>{details.data.isPhoneVerified?'مؤكد':'غير مؤكد'}</dd></div></dl>:null}
+   {details.isError?<ErrorState title="تعذر تحميل التفاصيل" description={apiMessage(details.error)} onRetry={()=>void details.refetch()}/>:details.isPending?<p>جارٍ تحميل التفاصيل…</p>:details.data?<dl className={styles.details}><div><dt>رقم الحساب</dt><dd>{details.data.id}</dd></div><div><dt>الاسم</dt><dd>{details.data.name}</dd></div><div><dt>البريد الإلكتروني</dt><dd>{details.data.email}</dd></div><div><dt>الهاتف</dt><dd>{details.data.phone?<span className={!isValidEgyptianPhone(details.data.phone)?styles.invalidPhone:undefined}><bdi dir="ltr">{formatPhone(details.data.phone)}</bdi>{!isValidEgyptianPhone(details.data.phone)?' · رقم يحتاج مراجعة':''}</span>:'—'}</dd></div><div><dt>الحالة</dt><dd>{details.data.isActive?'نشط':'متوقف'}</dd></div><div><dt>تأكيد الهاتف</dt><dd>{details.data.isPhoneVerified?'مؤكد':'غير مؤكد'}</dd></div></dl>:null}
   </Dialog>
  </>
 }

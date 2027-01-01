@@ -2,6 +2,8 @@ import {useState,type ChangeEvent,type FormEvent} from 'react'
 import {useNavigate,useParams} from 'react-router-dom'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {apiMessage} from '../../app/api'
+import {formatPhone} from '../../app/phone-format'
+import {compactReference} from '../../app/reference-format'
 import {useAuth} from '../auth/useAuth'
 import {Button} from '../../ui/Button/Button'
 import {ConfirmDialog} from '../../ui/ConfirmDialog/ConfirmDialog'
@@ -71,7 +73,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
  const showDriverConfirm=driverAction==='start'||driverAction==='return'||driverAction==='complete'||driverAction==='collect'
  const driverConfirmCopy:Record<'start'|'return'|'complete'|'collect',{title:string;description:string;label:string}>={start:{title:'بدء الرحلة؟',description:'سيتم بدء الرحلة ونقل طلباتها إلى خارج للتوصيل، وإرسال رموز التأكيد للعملاء عبر البريد الإلكتروني.',label:'بدء الرحلة'},return:{title:'العودة إلى الفرع؟',description:'تأكد من إنهاء كل الطلبات وتحصيل النقد من جميع الطلبات المدفوعة عند الاستلام. بعد بدء العودة لن يمكن تسجيل التحصيل من هذه الرحلة.',label:'تأكيد العودة'},complete:{title:'إنهاء الرحلة؟',description:'سيتم إغلاق الرحلة بعد استيفاء متطلبات إنهائها.',label:'إنهاء الرحلة'},collect:{title:'تأكيد تحصيل النقد؟',description:'سيتم تسجيل مبلغ الطلب كمحصّل. تأكد من استلام المبلغ من العميل.',label:'تأكيد التحصيل'}}
  return <>
-  {!embedded?<PageHeader title={order?'الطلب '+order.orderNumber:'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>:null}
+  {!embedded?<PageHeader title={order?'الطلب '+compactReference(order.orderNumber):'تفاصيل الطلب'} description="بيانات الطلب والعميل ومراحل التجهيز." actions={<Button variant="secondary" onClick={()=>navigate('/orders')}>العودة للطلبات</Button>}/>:null}
   {query.isPending?<div role="status" aria-busy="true">جارٍ تحميل تفاصيل الطلب…</div>:null}
   {order?<>
    <section className={styles.panel}>
@@ -80,7 +82,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
     <div className={styles.grid}>
      <div className={styles.item}><span>الفرع</span><strong>{order.branch.name}</strong></div>
      <div className={styles.item}><span>العميل</span><strong>{order.user.name}</strong></div>
-     <div className={styles.item}><span>هاتف الاستلام</span><strong>{order.recipientPhone}</strong></div>
+     <div className={styles.item}><span>هاتف الاستلام</span><strong><bdi dir="ltr">{formatPhone(order.recipientPhone)}</bdi></strong></div>
      <div className={styles.item}><span>نوع الخدمة</span><strong>{serviceLabel(order.service)}</strong></div>
      <div className={styles.item}><span>تاريخ الطلب</span><strong>{formatDate(order.placedAt)}</strong></div>
      <div className={styles.item}><span>موعد التجهيز النهائي</span><strong>{formatDate(order.prepareByAt)}</strong></div>
@@ -104,7 +106,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
     <h2>بيانات الاستلام</h2>
     <div className={styles.grid}>
      <div className={styles.item}><span>اسم المستلم</span><strong>{order.recipientName}</strong></div>
-     <div className={styles.item}><span>رقم الهاتف</span><strong>{order.recipientPhone}</strong></div>
+     <div className={styles.item}><span>رقم الهاتف</span><strong><bdi dir="ltr">{formatPhone(order.recipientPhone)}</bdi></strong></div>
      <div className={styles.item}><span>ملاحظات العميل</span><strong className={styles.notes}>{order.customerNotes||'لا توجد ملاحظات'}</strong></div>
     </div>
     <div className={styles.address}><strong>العنوان المسجل للطلب</strong><p>{[order.addressSnapshot.label,order.addressSnapshot.street,order.addressSnapshot.buildingNumber?'مبنى '+order.addressSnapshot.buildingNumber:null,order.addressSnapshot.floor?'الدور '+order.addressSnapshot.floor:null,order.addressSnapshot.apartment?'شقة '+order.addressSnapshot.apartment:null,order.addressSnapshot.landmark?'علامة مميزة: '+order.addressSnapshot.landmark:null,order.addressSnapshot.zone.name,order.addressSnapshot.zone.city,order.addressSnapshot.zone.governorate].filter(Boolean).join('، ')}</p></div>

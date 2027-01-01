@@ -3,6 +3,8 @@ import {Link} from 'react-router-dom'
 import {useBranch} from '../../app/branch-context'
 import {useAuth} from '../auth/useAuth'
 import {apiMessage} from '../../app/api'
+import {compactReference} from '../../app/reference-format'
+import {formatPhone} from '../../app/phone-format'
 import {getDeliveryTrips} from './trips.api'
 import type {DeliveryTrip} from './trips.schema'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
@@ -20,11 +22,11 @@ export function DeliveryTripsPage(){
  const columns:Column<DeliveryTrip>[]=[
   {key:'trip',header:'رقم الرحلة',render:row=><Link to={'/delivery/trips/'+row.id}># {row.id}</Link>},
   {key:'branch',header:'الفرع',render:row=>row.branch.name},
-  {key:'driver',header:'المندوب',render:row=><span>{row.driver.name}<small>{row.driver.phone??'—'}</small></span>},
+  {key:'driver',header:'المندوب',render:row=><span>{row.driver.name}<small>{row.driver.phone?<bdi dir="ltr">{formatPhone(row.driver.phone)}</bdi>:'—'}</small></span>},
   {key:'stops',header:'الطلبات',render:row=>row.deliveries.length.toLocaleString('ar-EG')},
   {key:'status',header:'الحالة',render:row=>statuses[row.status]??row.status},
   {key:'created',header:'تاريخ الإنشاء',render:row=>date(row.createdAt)},
-  {key:'orders',header:'أرقام الطلبات',render:row=><span>{row.deliveries.map(stop=>stop.order.orderNumber).join('، ')||'—'}</span>}
+  {key:'orders',header:'أرقام الطلبات',render:row=><span title={row.deliveries.map(stop=>stop.order.orderNumber).join('، ')}>{row.deliveries.map(stop=>compactReference(stop.order.orderNumber)).join('، ')||'—'}</span>}
  ]
  return <>
   <PageHeader title="سجل رحلات التوصيل" description="متابعة الرحلات المسندة والجارية والمكتملة، مع المندوب والطلبات التابعة لكل رحلة." actions={<Button variant="secondary" onClick={()=>void trips.refetch()}>تحديث البيانات</Button>}/>

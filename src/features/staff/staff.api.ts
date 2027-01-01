@@ -1,7 +1,7 @@
 import {jobTitleListSchema} from '../access-control/access-control.schema'
 import {api} from '../../app/api'
 
-export type StaffRecord={id:number;name:string;email:string;phone:string|null;isActive:boolean;role:{id:number;name:string};branches:{id:number;branchId:number;isOnDuty?:boolean;branch:{name:string}}[];jobTitles:{id:number;jobTitleId:number;jobTitle:{name:string}}[]}
+export type StaffRecord={id:number;name:string;email:string;phone:string|null;isActive:boolean;isEmailVerified:boolean;role:string;branch:{id:number;name:string;isActive:boolean;isOnDuty:boolean;startedAt:string}|null;jobTitle:{id:number;name:string;isPrimary:boolean;startedAt:string}|null}
 export async function getAvailableJobTitles(){const response=await api.get('/access-control/job-titles/active');return jobTitleListSchema.parse(response.data)}
 export type StaffFilters={branchId?:number;includeInactive?:boolean}
 export async function getEmployees(filters:StaffFilters){const response=await api.get('/employees',{params:filters});return response.data as StaffRecord[]}
