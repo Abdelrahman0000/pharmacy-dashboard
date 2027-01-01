@@ -38,8 +38,8 @@ export function BranchSchedulePage(){
    {draft.map((item,index)=><div className={styles.day} key={days[index]}>
     <strong>{days[index]}</strong>
     <label className={styles.closed}><input type="checkbox" checked={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,isClosed:event.target.checked}:value))}/> مغلق</label>
-    <label>من<input type="time" value={item.opensAt} disabled={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,opensAt:event.target.value}:value))}/></label>
-    <label>إلى<input type="time" value={item.closesAt} disabled={item.isClosed} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,closesAt:event.target.value}:value))}/></label>
+    {!item.isClosed?<><label>من<input type="time" value={item.opensAt} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,opensAt:event.target.value}:value))}/></label>
+    <label>إلى<input type="time" value={item.closesAt} onChange={event=>setDraft(current=>current.map((value,i)=>i===index?{...value,closesAt:event.target.value}:value))}/></label></>:<span className={styles.closedNotice}>الفرع مغلق طوال اليوم</span>}
    </div>)}
    {save.isError?<p className={styles.error} role="alert">{apiMessage(save.error)}</p>:null}
    {save.isSuccess?<p className={styles.success} role="status">تم حفظ مواعيد الفرع.</p>:null}
