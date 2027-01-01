@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,type ReactNode} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {Link} from 'react-router-dom'
 import {useBranch} from '../app/branch-context'
@@ -23,7 +23,7 @@ const orderLabels:Record<string,string>={PENDING:'جديد',PREPARING:'قيد ا
 const roleLabels:Record<string,string>={EMPLOYEE:'موظفون',BRANCH_MANAGER:'مديرو فروع',MULTI_BRANCH_MANAGER:'مديرو عدة فروع'}
 const tripLabels:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جارية',RETURNING:'عائدة',COMPLETED:'مكتملة',CANCELLED:'ملغاة'}
 
-function ChartPanel({title,children}:{title:string;children:React.ReactNode}){
+function ChartPanel({title,children}:{title:string;children:ReactNode}){
  return <section className={styles.chartPanel}><h3>{title}</h3>{children}</section>
 }
 
