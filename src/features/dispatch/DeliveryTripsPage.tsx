@@ -1,5 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 import {useBranch} from '../../app/branch-context'
+import {useAuth} from '../auth/useAuth'
 import {apiMessage} from '../../app/api'
 import {getDeliveryTrips} from './trips.api'
 import type {DeliveryTrip} from './trips.schema'
@@ -12,7 +13,9 @@ const statuses:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جاري
 function date(value:string){return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
 export function DeliveryTripsPage(){
  const {branchId}=useBranch()
- const trips=useQuery({queryKey:['delivery','trips',branchId],queryFn:()=>getDeliveryTrips(branchId),enabled:branchId!==undefined,retry:false})
+ const {session}=useAuth()
+ const tripBranchId=session?.role.name==='COMPANY_OWNER'?undefined:branchId
+ const trips=useQuery({queryKey:['delivery','trips',tripBranchId],queryFn:()=>getDeliveryTrips(tripBranchId),enabled:session?.role.name==='COMPANY_OWNER'||branchId!==undefined,retry:false})
  const columns:Column<DeliveryTrip>[]=[
   {key:'trip',header:'رقم الرحلة',render:row=>'#'+row.id},
   {key:'branch',header:'الفرع',render:row=>row.branch.name},
@@ -24,6 +27,6 @@ export function DeliveryTripsPage(){
  ]
  return <>
   <PageHeader title="سجل رحلات التوصيل" description="متابعة الرحلات المسندة والجارية والمكتملة، مع المندوب والطلبات التابعة لكل رحلة." actions={<Button variant="secondary" onClick={()=>void trips.refetch()}>تحديث البيانات</Button>}/>
-  {branchId===undefined?<EmptyState title="اختر فرعًا أولًا" description="حدد الفرع من الشريط العلوي لعرض سجل الرحلات."/>:trips.isError?<ErrorState title="تعذر تحميل سجل الرحلات" description={apiMessage(trips.error)} onRetry={()=>void trips.refetch()}/>:<DataTable columns={columns} rows={trips.data??[]} rowKey={row=>String(row.id)} loading={trips.isPending} empty={<EmptyState title="لا توجد رحلات" description="ستظهر هنا الرحلات التي تم إنشاؤها لهذا الفرع."/>}/>}
+  {session?.role.name!=='COMPANY_OWNER'&&branchId===undefined?<EmptyState title="اختر فرعًا أولًا" description="حدد الفرع من الشريط العلوي لعرض سجل الرحلات."/>:trips.isError?<ErrorState title="تعذر تحميل سجل الرحلات" description={apiMessage(trips.error)} onRetry={()=>void trips.refetch()}/>:<DataTable columns={columns} rows={trips.data??[]} rowKey={row=>String(row.id)} loading={trips.isPending} empty={<EmptyState title="لا توجد رحلات" description="ستظهر هنا الرحلات التي تم إنشاؤها لهذا الفرع."/>}/>}
  </>
 }
