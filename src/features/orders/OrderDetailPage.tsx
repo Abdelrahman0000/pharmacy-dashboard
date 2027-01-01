@@ -106,7 +106,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
     <h2>بيانات الاستلام</h2>
     <div className={styles.grid}>
      <div className={styles.item}><span>اسم المستلم</span><strong>{order.recipientName}</strong></div>
-     <div className={styles.item}><span>رقم الهاتف</span><strong>{order.recipientPhone}</strong></div>
+     <div className={styles.item}><span>رقم الهاتف</span><strong><bdi dir="ltr">{formatPhone(order.recipientPhone)}</bdi></strong></div>
      <div className={styles.item}><span>ملاحظات العميل</span><strong className={styles.notes}>{order.customerNotes||'لا توجد ملاحظات'}</strong></div>
     </div>
     <div className={styles.address}><strong>العنوان المسجل للطلب</strong><p>{[order.addressSnapshot.label,order.addressSnapshot.street,order.addressSnapshot.buildingNumber?'مبنى '+order.addressSnapshot.buildingNumber:null,order.addressSnapshot.floor?'الدور '+order.addressSnapshot.floor:null,order.addressSnapshot.apartment?'شقة '+order.addressSnapshot.apartment:null,order.addressSnapshot.landmark?'علامة مميزة: '+order.addressSnapshot.landmark:null,order.addressSnapshot.zone.name,order.addressSnapshot.zone.city,order.addressSnapshot.zone.governorate].filter(Boolean).join('، ')}</p></div>
