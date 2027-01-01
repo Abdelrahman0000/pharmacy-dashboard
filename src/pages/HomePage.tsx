@@ -15,7 +15,7 @@ import {ErrorState} from '../ui/ErrorState/ErrorState'
 import styles from './HomePage.module.css'
 
 type QueueProps={title:string;description:string;count:number|undefined;to:string;loading:boolean;error:unknown;retry:()=>void}
-function QueueRow({title,description,count,to,loading,error,retry}:QueueProps){return <div className={styles.queueRow}><div className={styles.queueCopy}><strong>{title}</strong><span>{description}</span></div><div className={styles.queueAction}>{error?<button type="button" onClick={retry}>إعادة المحاولة</button>:<><strong>{loading?'—':(count??0).toLocaleString('ar-EG')}</strong><Link to={to}>فتح القائمة</Link></>}</div></div>}
+function QueueRow({title,description,count,to,loading,error,retry}:QueueProps){return <div className={styles.queueRow}><div className={styles.queueCopy}><strong>{title}</strong><span>{description}</span></div><div className={styles.queueAction}>{error?<button type="button" onClick={retry}>إعادة المحاولة</button>:<><strong>{loading?'—':(count??0).toLocaleString('ar-EG')}</strong><Link to={to}>عرض {title}</Link></>}</div></div>}
 function money(value:string|number){return Number(value).toLocaleString('ar-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0})}
 function dateValue(date:Date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
 const orderLabels:Record<string,string>={PENDING:'جديد',PREPARING:'قيد التجهيز',READY_FOR_DELIVERY:'جاهز للتوصيل',OUT_FOR_DELIVERY:'خرج للتوصيل',CANCELLATION_REQUESTED:'طلب إلغاء',RETURNING:'مرتجع',DELIVERED:'تم التسليم',CANCELLED:'ملغي'}
@@ -84,5 +84,5 @@ export function HomePage(){
  {canStock?<QueueRow title="طلبات مخزون معلقة" description="طلبات إدخال أو إخراج تنتظر الاعتماد أو الرفض." count={stock.data?.pagination.total} to="/stock-requests?status=PENDING" loading={stock.isPending} error={queueError(stock)} retry={()=>void stock.refetch()}/>:null}
  {canNotifications?<QueueRow title="إشعارات غير مقروءة" description="تنبيهات تحتاج مراجعتك." count={notifications.data?.count} to="/notifications" loading={notifications.isPending} error={queueError(notifications)} retry={()=>void notifications.refetch()}/>:null}
  {!canOrders&&!canStock&&!canNotifications?<p className={styles.noQueues}>لا توجد قوائم عمل متاحة للصلاحيات الحالية.</p>:null}
- </div></section>{canSales?<section className={styles.section}><div className={styles.sectionHeader}><h2>التقارير التفصيلية</h2><Link to="/reports">فتح التقارير</Link></div><div className={styles.unavailable}><strong>تقارير المبيعات والمرتجعات</strong><p>افتح التقرير التفصيلي لاستعراض النتائج وتصفية الفترة.</p><Link to="/reports">فتح التقارير</Link></div></section>:null}</>
+ </div></section>{canSales?<section className={styles.section}><div className={styles.sectionHeader}><h2>التقارير التفصيلية</h2><Link to="/reports">عرض كل التقارير</Link></div><div className={styles.unavailable}><strong>تقارير المبيعات والمرتجعات</strong><p>افتح التقرير التفصيلي لاستعراض النتائج وتصفية الفترة.</p><Link to="/reports">تقرير المبيعات والمرتجعات</Link></div></section>:null}</>
 }
