@@ -17,7 +17,7 @@
 
 ## P4
 
-- No trip-list or trip-detail read endpoint exists. Dispatch uses the paginated READY_FOR_DELIVERY queue, and driver actions are exposed from each assigned order detail. A consolidated trip checklist/history would require a separately approved backend proposal.
+- A branch-scoped trip-history API and Dashboard trip-history page are proposed in backend PR #38 and dashboard PR #30. Until both are merged and deployed, the production dashboard does not have the consolidated trip checklist/history.
 - Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen explains this API limitation.
 - Driver actions require the signed-in user to be the assigned DELIVERY_AGENT with an active on-duty branch assignment. Other staff see trip status read-only.
 - A trip with failed deliveries cannot be completed until authorized staff complete return inspection.
@@ -50,8 +50,17 @@
 ## P8 — Home work queues
 
 - Dashboard PR #23 is merged in `main` at `e24be82227c99fb67ddde1bc393229774148f8b8`; its PR CI and the subsequent main CI run #53016701311 both succeeded.
-- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. It includes an explicit "غير متاح بعد" reports section and does not add KPI charts or mock totals.
+- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. The reports placeholder is being replaced by a live sales/returns/orders report in backend PR #41 and dashboard PR #33; it is not available in production until both PRs are merged and deployed.
 - Browser verification and screenshots at 390/820/1440 remain unverified.
+
+
+## Additional operational gaps and active PRs
+
+- Branch opening hours: backend PR #39 and dashboard PR #31 add weekly schedules and a branch-scoped editor. Date-specific exceptions are preserved on weekly saves but are not editable in the Dashboard UI yet.
+- Owner access control: backend PR #40 and dashboard PR #32 add role-permission editing, job-title management, and role-change history. Role assignment itself remains governed by the existing staff promotion workflows.
+- Delivery history: backend PR #38 and dashboard PR #30 add a trip history page.
+- Reporting: backend PR #41 and dashboard PR #33 add a date-filtered operational report for sales, returns, and order status.
+- These pull requests are separate and remain subject to CI and review; none is merged or deployed as part of this work.
 
 ## P9 — Final readiness
 
