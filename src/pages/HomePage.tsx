@@ -12,7 +12,6 @@ import type {DashboardSummary} from '../features/reports/reports.schema'
 import {PageHeader} from '../ui/PageHeader/PageHeader'
 import {Button} from '../ui/Button/Button'
 import {ErrorState} from '../ui/ErrorState/ErrorState'
-import {EmptyState} from '../ui/EmptyState/EmptyState'
 import styles from './HomePage.module.css'
 
 type QueueProps={title:string;description:string;count:number|undefined;to:string;loading:boolean;error:unknown;retry:()=>void}
