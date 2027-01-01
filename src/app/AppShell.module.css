@@ -38,4 +38,4 @@
 
 .mobileMoreActiveButton{background:var(--ready-bg);color:var(--ready-fg);font-weight:700}
 
-.profileName{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}@media(max-width:480px){.profileName{max-width:76px}}@media(max-width:380px){.profileName{max-width:100px}}
+.profileName{display:block;min-width:0;max-width:160px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}@media(max-width:480px){.profileName{max-width:112px}}@media(max-width:380px){.profileName{max-width:132px}}
