@@ -56,9 +56,9 @@
 
 ## Additional operational gaps and active PRs
 
-- Branch opening hours: backend PR #39 and dashboard PR #31 add weekly schedules and a branch-scoped editor. Date-specific exceptions are preserved on weekly saves but are not editable in the Dashboard UI yet.
+- Branch opening hours: backend PR #39 and dashboard PR #31 add weekly schedules, branch-scoped editing, and date-specific closure creation/removal.
 - Owner access control: backend PR #40 and dashboard PR #32 add role-permission editing, job-title management, and role-change history. Role assignment itself remains governed by the existing staff promotion workflows.
-- Delivery history: backend PR #38 and dashboard PR #30 add a trip history page.
+- Delivery history: backend PR #38 and dashboard PR #30 add trip history and per-trip detail pages, including order links.
 - Reporting: backend PR #41 and dashboard PR #33 add a date-filtered operational report for sales, returns, and order status.
 - These pull requests are separate and remain subject to CI and review; none is merged or deployed as part of this work.
 
