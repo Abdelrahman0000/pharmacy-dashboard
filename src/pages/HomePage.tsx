@@ -17,6 +17,7 @@ export function HomePage(){
  const canOrders=session?.permissions.includes('VIEW_ORDERS')??false
  const canStock=session?.permissions.includes('VIEW_STOCK_REQUESTS')??false
  const canNotifications=session?.permissions.includes('VIEW_NOTIFICATIONS')??false
+ const canSales=session?.permissions.includes('VIEW_SALES')??false
  const pending=useQuery({queryKey:['home','orders','PENDING',branchId],queryFn:()=>getOrders({page:1,limit:1,status:'PENDING',branchId}),enabled:canOrders&&branchId!==undefined,refetchInterval:30000,retry:false})
  const preparing=useQuery({queryKey:['home','orders','PREPARING',branchId],queryFn:()=>getOrders({page:1,limit:1,status:'PREPARING',branchId}),enabled:canOrders&&branchId!==undefined,refetchInterval:30000,retry:false})
  const ready=useQuery({queryKey:['home','orders','READY_FOR_DELIVERY',branchId],queryFn:()=>getOrders({page:1,limit:1,status:'READY_FOR_DELIVERY',branchId}),enabled:canOrders&&branchId!==undefined,refetchInterval:30000,retry:false})
@@ -29,5 +30,5 @@ export function HomePage(){
  {canStock?<QueueRow title="طلبات مخزون معلقة" description="طلبات إدخال أو إخراج تنتظر الاعتماد أو الرفض." count={stock.data?.pagination.total} to="/stock-requests?status=PENDING" loading={stock.isPending} error={queueError(stock)} retry={()=>void stock.refetch()}/>:null}
  {canNotifications?<QueueRow title="إشعارات غير مقروءة" description="تنبيهات تحتاج مراجعتك." count={notifications.data?.count} to="/notifications" loading={notifications.isPending} error={queueError(notifications)} retry={()=>void notifications.refetch()}/>:null}
  {!canOrders&&!canStock&&!canNotifications?<p className={styles.noQueues}>لا توجد قوائم عمل متاحة للصلاحيات الحالية.</p>:null}
- </div></section><section className={styles.section} aria-labelledby="unavailable-title"><div className={styles.sectionHeader}><h2 id="unavailable-title">غير متاح بعد</h2></div><div className={styles.unavailable}><strong>التقارير والتحليلات</strong><p>لوحة التقارير ومؤشرات الأداء غير متاحة حاليًا؛ لن نعرض أرقامًا تقديرية أو بيانات غير مستندة إلى واجهة API.</p></div></section></>
+ </div></section>{canSales?<section className={styles.section} aria-labelledby="reports-title"><div className={styles.sectionHeader}><h2 id="reports-title">التقارير</h2></div><div className={styles.unavailable}><strong>تقارير المبيعات</strong><p>ملخص المبيعات والمرتجعات والطلبات حسب الفترة والفرع.</p><Link to="/reports">فتح التقارير</Link></div></section>:null}</>
 }
