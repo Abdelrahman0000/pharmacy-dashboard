@@ -12,7 +12,7 @@ import {StageRail} from '../../ui/StageRail/StageRail'
 import {StatusPill} from '../../ui/StatusPill/StatusPill'
 import {completeTrip,collectDeliveryCash,confirmDelivery,failDelivery,resendDeliveryOtp,returnTrip,startTrip} from '../dispatch/delivery.api'
 import {deliveryFailureReasons,type DeliveryFailureReason} from '../dispatch/delivery.schema'
-import {getOrder,markOrderReady,startPreparation} from './orders.api'
+import {cancelOrder,getOrder,markOrderReady,startPreparation} from './orders.api'
 import {formatDate,formatMoney,serviceLabel} from './order-format'
 import {deliveryStatusLabel,tripStatusLabel} from '../dispatch/delivery-format'
 import styles from './OrderDetailPage.module.css'
@@ -30,11 +30,16 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
  const [otp,setOtp]=useState('')
  const [failureReason,setFailureReason]=useState<DeliveryFailureReason>('CUSTOMER_ABSENT')
  const [failureNotes,setFailureNotes]=useState('')
+ const [cancelReason,setCancelReason]=useState('')
  const query=useQuery({queryKey:['orders','detail',orderId],queryFn:()=>getOrder(orderId),enabled:Number.isInteger(orderId)&&orderId>0,retry:false})
  const mutation=useMutation({
   mutationFn:()=>confirm==='prepare'?startPreparation(orderId):confirm==='ready'?markOrderReady(orderId):Promise.reject(new Error('No order action selected')),
   onSuccess:async()=>{setConfirm(null);await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])},
   onError:()=>setConfirm(null)
+ })
+ const cancelMutation=useMutation({
+  mutationFn:()=>cancelOrder(orderId,cancelReason.trim()),
+  onSuccess:async()=>{setCancelReason('');await Promise.all([client.invalidateQueries({queryKey:['orders']}),client.invalidateQueries({queryKey:['orders','detail',orderId]})])}
  })
  const driverMutation=useMutation<unknown,Error,DriverAction>({
   mutationFn:(action:DriverAction)=>{
@@ -59,6 +64,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
  const canManage=session?.permissions.includes('MANAGE_ORDERS')??false
  const canPrepare=canManage&&order?.status==='PENDING'
  const canReady=canManage&&order?.status==='PREPARING'
+ const canCancel=canManage&&(order?.status==='PENDING'||order?.status==='PREPARING'||(order?.status==='READY_FOR_DELIVERY'&&order.delivery?.status==='WAITING_DRIVER'&&order.delivery.trip===null))
  const trip=order?.delivery?.trip
  const delivery=order?.delivery
  const isAssignedDriver=Boolean(session&&session.jobTitle?.name==='DELIVERY_AGENT'&&trip&&trip.driver.id===session.user.id&&session.branches.some(branch=>branch.id===order?.branch.id&&branch.isOnDuty))
@@ -87,6 +93,12 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
      {canReady?<Button onClick={()=>setConfirm('ready')}>تحديد كجاهز للتوصيل</Button>:null}
     </div>
     {mutation.isError?<p className={styles.error} role="alert">{apiMessage(mutation.error,'تعذر تحديث حالة الطلب.')}</p>:null}
+    {canCancel?<div className={styles.cancelForm}>
+     <Field as="textarea" id="order-cancellation-reason" label="سبب إلغاء الطلب" value={cancelReason} onChange={(event:ChangeEvent<HTMLTextAreaElement>)=>setCancelReason(event.target.value)} maxLength={500} rows={3} required help="اكتب سببًا واضحًا يظهر في سجل الطلب."/>
+     <Button variant="secondary" disabled={cancelMutation.isPending||cancelReason.trim().length<3} onClick={()=>{if(window.confirm('هل تريد إلغاء الطلب وفك حجز المخزون؟'))cancelMutation.mutate()}}>{cancelMutation.isPending?'جارٍ إلغاء الطلب…':'إلغاء الطلب'}</Button>
+     {cancelMutation.isError?<p className={styles.error} role="alert">{apiMessage(cancelMutation.error,'تعذر إلغاء الطلب.')}</p>:null}
+    </div>:null}
+
    </section>
    <section className={styles.panel}>
     <h2>بيانات الاستلام</h2>
