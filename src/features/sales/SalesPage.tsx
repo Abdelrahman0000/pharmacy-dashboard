@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState,type ChangeEvent} from 'react'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {useBranch} from '../../app/branch-context'
+import {compactReference} from '../../app/reference-format'
 import {apiMessage} from '../../app/api'
 import {getBranches} from '../auth/branches.api'
 import {useAuth} from '../auth/useAuth'
@@ -77,7 +78,7 @@ export function SalesPage(){
  },[returnOpen,selectedSale?.id,saleReturnHistory.data])
  const productOptions=((products.data??[]) as Product[]).filter(product=>product.isActive).map(product=>({value:String(product.id),label:product.name}))
  const saleColumns:Column<Sale>[]=[
-  {key:'invoice',header:'رقم الفاتورة',render:row=>row.invoiceNumber},
+  {key:'invoice',header:'رقم الفاتورة',render:row=><bdi dir="ltr" title={row.invoiceNumber}>{compactReference(row.invoiceNumber)}</bdi>},
   {key:'branch',header:'الفرع',render:row=>row.branch.name},
   {key:'buyer',header:'العميل',render:row=>row.buyer?.name??'بيع نقدي'},
   {key:'items',header:'الأصناف',render:row=>row.items.length.toLocaleString('ar-EG')},
