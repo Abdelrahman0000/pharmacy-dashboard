@@ -5,3 +5,5 @@
 
 
 @media(max-width:600px){.tableWrap{overflow:visible}.table{display:block}.table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.table tbody{display:grid;gap:10px}.table tbody tr{display:grid;border:1px solid var(--line);border-radius:var(--radius-panel);background:var(--surface);overflow:hidden}.table tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-width:0;padding:9px 11px;white-space:normal;overflow-wrap:anywhere}.table tbody td::before{content:attr(data-label);flex:0 0 34%;color:var(--ink-500);font-size:12px;font-weight:600}.table tbody td:first-child{display:block}.table tbody td:first-child::before{display:block;margin-bottom:5px}}
+
+.cancelForm{display:grid;gap:10px;max-width:520px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
