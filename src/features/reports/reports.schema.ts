@@ -21,6 +21,7 @@ export const dashboardSummarySchema=z.object({
  metrics:z.object({
   salesTotal:numericValue,
   returnsTotal:numericValue,
+  returnsCount:z.number().int().nonnegative(),
   netSales:numericValue,
   salesCount:z.number().int().nonnegative(),
   averageSale:numericValue,
