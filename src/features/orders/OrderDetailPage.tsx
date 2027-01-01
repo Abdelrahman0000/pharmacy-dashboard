@@ -80,7 +80,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
     <div className={styles.grid}>
      <div className={styles.item}><span>الفرع</span><strong>{order.branch.name}</strong></div>
      <div className={styles.item}><span>العميل</span><strong>{order.user.name}</strong></div>
-     <div className={styles.item}><span>هاتف الاستلام</span><strong>{order.recipientPhone}</strong></div>
+     <div className={styles.item}><span>هاتف الاستلام</span><strong><bdi dir="ltr">{order.recipientPhone}</bdi></strong></div>
      <div className={styles.item}><span>نوع الخدمة</span><strong>{serviceLabel(order.service)}</strong></div>
      <div className={styles.item}><span>تاريخ الطلب</span><strong>{formatDate(order.placedAt)}</strong></div>
      <div className={styles.item}><span>موعد التجهيز النهائي</span><strong>{formatDate(order.prepareByAt)}</strong></div>
