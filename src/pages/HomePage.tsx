@@ -1,5 +1,4 @@
-import {useId,useState,type ReactNode} from 'react'
-import {ChevronDown} from 'lucide-react'
+import {useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {Link} from 'react-router-dom'
 import {useBranch} from '../app/branch-context'
@@ -24,11 +23,8 @@ const orderLabels:Record<string,string>={PENDING:'جديد',PREPARING:'قيد ا
 const roleLabels:Record<string,string>={EMPLOYEE:'موظفون',BRANCH_MANAGER:'مديرو فروع',MULTI_BRANCH_MANAGER:'مديرو عدة فروع'}
 const tripLabels:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جارية',RETURNING:'عائدة',COMPLETED:'مكتملة',CANCELLED:'ملغاة'}
 
-
-function ChartPanel({title,children}:{title:string;children:ReactNode}){
- const [open,setOpen]=useState(true)
- const contentId=useId()
- return <section className={styles.chartPanel}><div className={styles.chartPanelHeader}><h3>{title}</h3><button type="button" className={styles.chartToggle} aria-expanded={open} aria-controls={contentId} onClick={()=>setOpen(value=>!value)}><span>{open?'إخفاء':'عرض'}</span><ChevronDown size={18} aria-hidden="true"/></button></div>{open?<div id={contentId} className={styles.chartPanelContent}>{children}</div>:null}</section>
+function ChartPanel({title,children}:{title:string;children:React.ReactNode}){
+ return <section className={styles.chartPanel}><h3>{title}</h3>{children}</section>
 }
 
 function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];kind:'sales'|'orders'|'units'}){
@@ -39,8 +35,8 @@ function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];k
 }
 function BarList({items,label}:{items:{label:string;value:number;display?:string}[];label:string}){
  const max=Math.max(...items.map(item=>Math.abs(item.value)),1)
- const isDateSeries=items.length>1&&items.every(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.label))
- return items.length?isDateSeries?<div className={styles.dateBars} role="img" aria-label={label}>{items.map((item,index)=><div className={styles.dateBar} key={`${item.label}-${index}`} title={`${displayDate(item.label)}: ${item.display??item.value.toLocaleString('ar-EG')}`}><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong><div className={styles.dateBarTrack}><span style={{height:`${Math.max(item.value===0?0:3,(Math.abs(item.value)/max)*100)}%`}}/></div><small>{new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short'}).format(new Date(item.label+'T00:00:00.000Z'))}</small></div>)}</div>:<div className={styles.barList} aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`}><div className={styles.barMeta}><span>{item.label}</span><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong></div><div className={styles.barTrack}><span style={{width:`${Math.max(item.value===0?0:3,(Math.abs(item.value)/max)*100)}%`}}/></div></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
+ const isDateSeries=items.length>1&&items.every(item=>/^\\d{4}-\\d{2}-\\d{2}$/.test(item.label))
+ return items.length?<div className={styles.barList} role="img" aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`} title={`${item.label}: ${item.display??item.value.toLocaleString('ar-EG')}`}><strong className={styles.barValue}>{item.display??item.value.toLocaleString('ar-EG')}</strong><div className={styles.barTrack}><span style={{height:`${Math.max(item.value===0?0:3,(Math.abs(item.value)/max)*100)}%`}}/></div><span className={styles.barLabel}>{isDateSeries?new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short'}).format(new Date(item.label+'T00:00:00.000Z')):item.label}</span></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
 }
 
 export function HomePage(){
