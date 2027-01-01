@@ -17,7 +17,7 @@
 
 ## P4
 
-- No trip-list or trip-detail read endpoint exists. Dispatch uses the paginated READY_FOR_DELIVERY queue, and driver actions are exposed from each assigned order detail. A consolidated trip checklist/history would require a separately approved backend proposal.
+- Backend PR #38 adds permission-protected trip-list and trip-detail read endpoints. Dashboard PR #31 adds a branch-scoped trip history and detail workspace. Both remain unmerged; the trip-history UI is therefore pending those PRs.
 - Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen explains this API limitation.
 - Driver actions require the signed-in user to be the assigned DELIVERY_AGENT with an active on-duty branch assignment. Other staff see trip status read-only.
 - A trip with failed deliveries cannot be completed until authorized staff complete return inspection.
@@ -35,7 +35,7 @@
 
 - The stock-requests page uses the live inventory request, product, and batch endpoints. Request-list pagination is normalized from the backend's actual `pagination` field, not `meta`.
 - Stock-in supports an existing batch or a new batch with product, batch number, expiry date, and quantity. Stock-out requires a batch and quantity. Approval and rejection are shown only when the session includes the corresponding permissions; rejection requires a reason.
-- The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
+- Dashboard PR #35 uses the existing `GET /inventory/stock-levels?branchId=...` API to show branch-specific available quantity after reservations and prevent selecting a stock-out quantity above the current available amount. PR #35 is pending CI.
 - Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.
 
 ## P7 — Ledger and notifications
@@ -66,3 +66,4 @@
 - Browser screenshots at 390/820/1440, keyboard-only traversal, screen-reader checks, and the production login-page smoke check remain unverified. The connected browser session was unavailable in the previous review attempt.
 - No production login, write request, seed, or manual deployment was performed.
 - P9 should not be described as fully production-verified until the production URL and visual smoke checks are confirmed.
+\n## Current owner-approved work (2027-01-01)\n\n- Backend PR #39: branch weekly schedules and date exceptions API; CI passed.\n- Backend PR #40: company-owner role/permission management, job-title administration, and role-change history APIs; CI passed.\n- Dashboard PR #31: branch schedule editor, date exceptions, and delivery trip history/detail; CI passed. Depends on backend PRs #38 and #39.\n- Dashboard PR #32: owner-only role/permission, job-title, and role-history workspace; latest CI passed. Depends on backend PR #40.\n- Dashboard PR #35: branch-aware stock-out batch availability; CI needs a rerun after a TypeScript narrowing fix.\n- Production deployment and browser visual verification remain outstanding. No production write, seed, or manual deployment was performed.\n
