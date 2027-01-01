@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom'
 import {useBranch} from '../../app/branch-context'
 import {useAuth} from '../auth/useAuth'
 import {apiMessage} from '../../app/api'
+import {formatPhone} from '../../app/phone-format'
 import {getDeliveryTrips} from './trips.api'
 import type {DeliveryTrip} from './trips.schema'
 import {PageHeader} from '../../ui/PageHeader/PageHeader'
@@ -20,7 +21,7 @@ export function DeliveryTripsPage(){
  const columns:Column<DeliveryTrip>[]=[
   {key:'trip',header:'رقم الرحلة',render:row=><Link to={'/delivery/trips/'+row.id}># {row.id}</Link>},
   {key:'branch',header:'الفرع',render:row=>row.branch.name},
-  {key:'driver',header:'المندوب',render:row=><span>{row.driver.name}<small>{row.driver.phone?<bdi dir="ltr">{row.driver.phone}</bdi>:'—'}</small></span>},
+  {key:'driver',header:'المندوب',render:row=><span>{row.driver.name}<small>{row.driver.phone?<bdi dir="ltr">{formatPhone(row.driver.phone)}</bdi>:'—'}</small></span>},
   {key:'stops',header:'الطلبات',render:row=>row.deliveries.length.toLocaleString('ar-EG')},
   {key:'status',header:'الحالة',render:row=>statuses[row.status]??row.status},
   {key:'created',header:'تاريخ الإنشاء',render:row=>date(row.createdAt)},
