@@ -72,6 +72,8 @@ export function StockRequestsPage(){
  const productOptions=useMemo(()=>((products.data??[]) as StockProduct[]).filter(product=>product.isActive&&product.name.toLocaleLowerCase('ar').includes(productSearch.trim().toLocaleLowerCase('ar'))),[products.data,productSearch])
  const batchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>requestType==='STOCK_OUT'?availableBatchIds.has(batch.id):(stockInMode==='existing'&&(!productId||batch.productId===Number(productId)))),[batches.data,requestType,stockInMode,productId,availableBatchIds])
  const transferBatchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>availableBatchIds.has(batch.id)),[batches.data,availableBatchIds])
+ const selectedAvailableBatch=stockAvailability.data?.find(item=>item.batchId===Number(batchId))
+ const selectedTransferBatch=stockAvailability.data?.find(item=>item.batchId===Number(transferBatchId))
  const canCreateIn=session?.permissions.includes('CREATE_STOCK_IN_REQUEST')??false
  const canCreateOut=session?.permissions.includes('CREATE_STOCK_OUT_REQUEST')??false
  const canApprove=session?.permissions.includes('APPROVE_STOCK_REQUESTS')??false
@@ -134,16 +136,17 @@ export function StockRequestsPage(){
       <label className={styles.filterField}><span>المنتج</span><select required value={productId} onChange={event=>setProductId(event.target.value)}><option value="">اختر المنتج</option>{productOptions.map(product=><option key={product.id} value={product.id}>{product.name}</option>)}</select></label>
       <Field id="stock-batch-number" label="رقم التشغيلة" value={batchNumber} onChange={(event:ChangeEvent<HTMLInputElement>)=>setBatchNumber(event.target.value)} required/>
       <Field id="stock-expiry-date" label="تاريخ الصلاحية" type="date" value={expiryDate} onChange={(event:ChangeEvent<HTMLInputElement>)=>setExpiryDate(event.target.value)} required/>
-     </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} disabled={stockAvailability.isPending||stockAvailability.isError||batchOptions.length===0} onChange={event=>setBatchId(event.target.value)}><option value="">اختر دفعة متاحة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>}
-    </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} onChange={event=>setBatchId(event.target.value)}><option value="">اختر الدفعة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>}
+     </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} disabled={stockAvailability.isPending||stockAvailability.isError||batchOptions.length===0} onChange={event=>setBatchId(event.target.value)}><option value="">اختر دفعة متاحة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)} · متاح {(stockAvailability.data?.find(item=>item.batchId===batch.id)?.availableQuantity??0).toLocaleString('ar-EG')}</option>)}</select></label>}
+    </>:<label className={styles.filterField}><span>الدفعة</span><select required value={batchId} onChange={event=>setBatchId(event.target.value)}><option value="">اختر الدفعة</option>{batchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)} · متاح {(stockAvailability.data?.find(item=>item.batchId===batch.id)?.availableQuantity??0).toLocaleString('ar-EG')}</option>)}</select></label>}
     <Field id="stock-quantity" label="الكمية" type="number" min="1" step="1" value={quantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setQuantity(event.target.value)} required/>
     {products.isError&&requestType==='STOCK_IN'?<p className={styles.error}>{apiMessage(products.error,'تعذر تحميل المنتجات.')}</p>:null}
     {batches.isError?<p className={styles.error}>{apiMessage(batches.error,'تعذر تحميل الدفعات.')}</p>:null}
+    {requestType==='STOCK_OUT'&&selectedAvailableBatch?<p className={styles.hint}>الكمية المتاحة بعد الحجوزات: {selectedAvailableBatch.availableQuantity.toLocaleString('ar-EG')}</p>:null}
     {requestType==='STOCK_OUT'&&stockAvailability.isPending?<p role="status">جارٍ تحميل التشغيلات المتاحة لهذا الفرع…</p>:null}
     {requestType==='STOCK_OUT'&&stockAvailability.isError?<p className={styles.error}>{apiMessage(stockAvailability.error,'تعذر تحميل أرصدة التشغيلات.')}</p>:null}
     {requestType==='STOCK_OUT'&&!stockAvailability.isPending&&!stockAvailability.isError&&!batchOptions.length?<p className={styles.hint}>لا توجد تشغيلات لها رصيد متاح في هذا الفرع.</p>:null}
     {createMutation.isError?<p className={styles.error} role="alert">{apiMessage(createMutation.error,'تعذر إنشاء الطلب.')}</p>:null}
-    <div className={styles.formActions}><Button type="submit" disabled={createMutation.isPending||!requestBranchId||products.isLoading||batches.isLoading||(requestType==='STOCK_OUT'&&(stockAvailability.isPending||stockAvailability.isError||batchOptions.length===0))} loading={createMutation.isPending}>إرسال الطلب</Button><Button type="button" variant="secondary" onClick={()=>setCreateOpen(false)}>إلغاء</Button></div>
+    <div className={styles.formActions}><Button type="submit" disabled={createMutation.isPending||!requestBranchId||products.isLoading||batches.isLoading||(requestType==='STOCK_OUT'&&(stockAvailability.isPending||stockAvailability.isError||!selectedAvailableBatch||Number(quantity)>selectedAvailableBatch.availableQuantity))} loading={createMutation.isPending}>إرسال الطلب</Button><Button type="button" variant="secondary" onClick={()=>setCreateOpen(false)}>إلغاء</Button></div>
    </form>
   </Dialog>
   <Dialog open={approveOpen} onOpenChange={setApproveOpen} title="تأكيد اعتماد طلب المخزون">
@@ -160,10 +163,11 @@ export function StockRequestsPage(){
     <Field id="transfer-quantity" label="الكمية" type="number" min="1" step="1" value={transferQuantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setTransferQuantity(event.target.value)} required/>
     {transferMutation.isError?<p className={styles.error} role="alert">{apiMessage(transferMutation.error,'تعذر تحويل المخزون.')}</p>:null}
     {batches.isError?<p className={styles.error}>{apiMessage(batches.error,'تعذر تحميل الدفعات.')}</p>:null}
+    {selectedTransferBatch?<p className={styles.hint}>الكمية المتاحة للتحويل: {selectedTransferBatch.availableQuantity.toLocaleString('ar-EG')}</p>:null}
     {stockAvailability.isPending?<p role="status">جارٍ تحميل التشغيلات المتاحة في الفرع المصدر…</p>:null}
     {stockAvailability.isError?<p className={styles.error}>{apiMessage(stockAvailability.error,'تعذر تحميل أرصدة التشغيلات.')}</p>:null}
     {!stockAvailability.isPending&&!stockAvailability.isError&&!transferBatchOptions.length?<p className={styles.hint}>لا توجد تشغيلات متاحة للتحويل من هذا الفرع.</p>:null}
-    <div className={styles.formActions}><Button type="submit" disabled={transferMutation.isPending||stockAvailability.isPending||stockAvailability.isError||transferBatchOptions.length===0||batches.isLoading||!transferSourceBranchId||!transferDestinationBranchId||transferSourceBranchId===transferDestinationBranchId} loading={transferMutation.isPending}>تنفيذ التحويل</Button><Button type="button" variant="secondary" onClick={()=>setTransferOpen(false)}>إلغاء</Button></div>
+    <div className={styles.formActions}><Button type="submit" disabled={transferMutation.isPending||stockAvailability.isPending||stockAvailability.isError||!selectedTransferBatch||Number(transferQuantity)>selectedTransferBatch.availableQuantity||batches.isLoading||!transferSourceBranchId||!transferDestinationBranchId||transferSourceBranchId===transferDestinationBranchId} loading={transferMutation.isPending}>تنفيذ التحويل</Button><Button type="button" variant="secondary" onClick={()=>setTransferOpen(false)}>إلغاء</Button></div>
    </form>
   </Dialog>
  </>
