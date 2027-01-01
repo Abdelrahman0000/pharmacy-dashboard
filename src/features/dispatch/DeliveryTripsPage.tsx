@@ -26,7 +26,7 @@ export function DeliveryTripsPage(){
   {key:'stops',header:'الطلبات',render:row=>row.deliveries.length.toLocaleString('ar-EG')},
   {key:'status',header:'الحالة',render:row=>statuses[row.status]??row.status},
   {key:'created',header:'تاريخ الإنشاء',render:row=>date(row.createdAt)},
-  {key:'orders',header:'أرقام الطلبات',render:row=><span>{row.deliveries.map(stop=><bdi key={stop.id} dir="ltr" title={stop.order.orderNumber}>{compactReference(stop.order.orderNumber)}</bdi>).reduce((items,item)=>items.length?[...items,'، ',item]:[item],[] as React.ReactNode[])||'—'}</span>}
+  {key:'orders',header:'أرقام الطلبات',render:row=><span title={row.deliveries.map(stop=>stop.order.orderNumber).join('، ')}>{row.deliveries.map(stop=>compactReference(stop.order.orderNumber)).join('، ')||'—'}</span>}
  ]
  return <>
   <PageHeader title="سجل رحلات التوصيل" description="متابعة الرحلات المسندة والجارية والمكتملة، مع المندوب والطلبات التابعة لكل رحلة." actions={<Button variant="secondary" onClick={()=>void trips.refetch()}>تحديث البيانات</Button>}/>
