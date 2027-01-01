@@ -43,3 +43,13 @@
 .dateBar:nth-child(3n+2) .dateBarTrack span{background:var(--chart-orders)}
 .dateBar:nth-child(3n) .dateBarTrack span{background:var(--chart-units)}
 .dateBar small{color:var(--ink-500);font-size:9px;white-space:nowrap}
+
+.chartPanelHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chartPanelHeader h3{min-width:0;margin:0;padding:0;border:0;font-size:14px;font-weight:700;color:var(--ink-900);overflow-wrap:anywhere}
+.chartToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--paper);color:var(--ink-700);font:inherit;font-size:12px;cursor:pointer}
+.chartToggle:hover{border-color:var(--action);color:var(--action)}
+.chartToggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.chartToggle svg{transition:transform 180ms ease}
+.chartToggle[aria-expanded="false"] svg{transform:rotate(180deg)}
+.chartPanelContent{min-width:0}
+@media(max-width:420px){.chartPanelHeader{align-items:flex-start}.chartToggle{min-height:34px;padding:5px 8px}.chartPanelHeader h3{font-size:13px}}
