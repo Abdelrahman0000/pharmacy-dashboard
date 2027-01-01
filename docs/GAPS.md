@@ -72,3 +72,14 @@
 - Browser screenshots at 390/820/1440, keyboard-only traversal, screen-reader checks, and the production login-page smoke check remain unverified. The connected browser session was unavailable in the previous review attempt.
 - No production login, write request, seed, or manual deployment was performed.
 - P9 should not be described as fully production-verified until the production URL and visual smoke checks are confirmed.
+
+
+## Current repository status — 2027-01-01
+
+This section supersedes the historical PR/deployment statements above where they conflict with the current repository state.
+
+- The branch-schedule, owner access-control, operational-report, delivery-trip-history, and branch-aware stock-selection work is merged into dashboard `main`; the consolidated dashboard work is PR #33.
+- The old dashboard PRs #30, #31, #32, #34, #35, and #36 were closed as superseded. There are no open dashboard PRs at the time of this update.
+- The dashboard has no customer chat route, navigation item, or chat feature. Chat is permanently out of product scope.
+- Production deployment and browser-level verification are separate from GitHub merge status. The latest production deployment must be checked against the current `main` SHA before claiming the dashboard is live.
+- Dashboard automated tests and test runners remain intentionally prohibited. The allowed CI checks are `npm ci`, `npm run check-tokens`, `npm run typecheck`, `npm run lint`, and `npm run build`.
