@@ -57,7 +57,7 @@
 ## Additional operational gaps and active PRs
 
 - Dashboard PR #33 consolidates branch opening hours, date-specific closures, owner access control, delivery trip history, operational reports, and branch-aware stock batch selection. Its backend dependencies are PRs #38, #39, #40, and #41.
-- Backend PRs #38, #39, and #43 and Dashboard PR #33 remain open and subject to review. No PR was merged or deployed as part of this work.
+- This section records the historical state of the earlier P8/P9 implementation phase. Its PR and deployment statements are superseded by the current repository status below.
 
 ## P9 — Final readiness
 
@@ -72,3 +72,18 @@
 - Browser screenshots at 390/820/1440, keyboard-only traversal, screen-reader checks, and the production login-page smoke check remain unverified. The connected browser session was unavailable in the previous review attempt.
 - No production login, write request, seed, or manual deployment was performed.
 - P9 should not be described as fully production-verified until the production URL and visual smoke checks are confirmed.
+
+
+## Current repository status — 2027-01-01
+
+This section is the current source of truth where older phase notes above describe earlier PR or deployment states.
+
+- Dashboard `main` is at commit `33802b12095317840040f2269d866d57ea4d30ae`; PR #42 is merged. It includes the latest dashboard localization, operational-label, analytics-visual, and logo refinements.
+- PR #41 is merged and contains the staff-page response-shape fix, responsive operational tables, pagination/search improvements, API error handling, and related UI corrections.
+- PR #40 is the only open Dashboard PR. It is a documentation-only cleanup that removes obsolete chat references and refreshes readiness notes. Its CI quality workflow passed; it has not been merged.
+- The older dashboard PRs #30, #31, #32, #34, #35, and #36 were closed as superseded.
+- Customer chat is permanently out of product scope; do not add chat routes, navigation, components, or backend integrations.
+- The known production-data questions (branch schedules, duplicate catalog records, and delivery-zone hierarchy) require verified source data and must not be guessed or changed in production as part of dashboard UI work.
+- Production deployment and browser-level verification are separate from GitHub merge status. Do not claim the latest dashboard changes are live until Vercel confirms a production deployment for the current `main` SHA.
+- No production login, write request, seed, manual deployment, or production data mutation was performed as part of this documentation update.
+- Dashboard automated tests and test runners remain intentionally prohibited. The allowed CI checks are `npm ci`, `npm run check-tokens`, `npm run typecheck`, `npm run lint`, and `npm run build`.
