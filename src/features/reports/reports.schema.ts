@@ -52,6 +52,8 @@ export const dashboardSummarySchema=z.object({
   profitTrend:z.array(z.object({date:z.string(),grossProfit:z.number().nullable(),grossProfitAfterReturns:z.number().nullable()})),
   purchasesTrend:z.array(z.object({date:z.string(),amount:z.number(),count:z.number()})),
   topSuppliers:z.array(z.object({supplierId:z.number(),supplierName:z.string(),amount:z.number(),purchaseCount:z.number()})),
+  staffByBranch:z.array(z.object({branchId:z.number(),branchName:z.string(),count:z.number()})),
+  stockByBranch:z.array(z.object({branchId:z.number(),totalUnits:z.number(),reservedUnits:z.number(),availableUnits:z.number(),branchName:z.string()})),
   topProducts:z.array(z.object({productId:z.number(),productName:z.string(),units:z.number(),salesTotal:z.number()})),
   branchProfit:z.array(z.object({branchId:z.number(),branchName:z.string(),grossProfit:z.number().nullable()})),
   ordersByService:z.array(z.object({service:z.string(),count:z.number()})),
