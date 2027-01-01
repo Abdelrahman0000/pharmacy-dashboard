@@ -11,7 +11,7 @@ import styles from './BranchSchedulePage.module.css'
 const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']
 type Draft={isClosed:boolean;opensAt:string;closesAt:string}
 function toTime(minutes:number|null){if(minutes===null)return '09:00';return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}
-function toMinutes(value:string){const [hours,minutes]=value.split(':').map(Number);return hours*60+minutes}
+function toMinutes(value:string){const [hours=0,minutes=0]=value.split(':').map(Number);return hours*60+minutes}
 export function BranchSchedulePage(){
  const {branchId}=useBranch()
  const client=useQueryClient()
