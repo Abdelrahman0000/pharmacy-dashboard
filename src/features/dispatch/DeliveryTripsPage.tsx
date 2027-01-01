@@ -1,4 +1,5 @@
 import {useQuery} from '@tanstack/react-query'
+import {Link} from 'react-router-dom'
 import {useBranch} from '../../app/branch-context'
 import {useAuth} from '../auth/useAuth'
 import {apiMessage} from '../../app/api'
@@ -17,7 +18,7 @@ export function DeliveryTripsPage(){
  const tripBranchId=session?.role.name==='COMPANY_OWNER'?undefined:branchId
  const trips=useQuery({queryKey:['delivery','trips',tripBranchId],queryFn:()=>getDeliveryTrips(tripBranchId),enabled:session?.role.name==='COMPANY_OWNER'||branchId!==undefined,retry:false})
  const columns:Column<DeliveryTrip>[]=[
-  {key:'trip',header:'رقم الرحلة',render:row=>'#'+row.id},
+  {key:'trip',header:'رقم الرحلة',render:row=><Link to={'/delivery/trips/'+row.id}># {row.id}</Link>},
   {key:'branch',header:'الفرع',render:row=>row.branch.name},
   {key:'driver',header:'المندوب',render:row=><span>{row.driver.name}<small>{row.driver.phone??'—'}</small></span>},
   {key:'stops',header:'الطلبات',render:row=>row.deliveries.length.toLocaleString('ar-EG')},
