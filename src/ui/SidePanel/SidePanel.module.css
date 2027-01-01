@@ -2,3 +2,4 @@
 .panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .panel h2 { font-size: 16px; }
 .panel button { border: 0; background: transparent; color: var(--ink-700); }
+.panel{min-width:0;max-width:100%;overflow-wrap:anywhere}.panel header{flex-wrap:wrap}
