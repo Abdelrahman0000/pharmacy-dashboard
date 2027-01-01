@@ -20,6 +20,8 @@ import {deliveryStatusLabel,tripStatusLabel} from '../dispatch/delivery-format'
 import styles from './OrderDetailPage.module.css'
 type DriverAction='start'|'return'|'complete'|'collect'|'confirm'|'fail'|'resend'
 const failureLabels:Record<DeliveryFailureReason,string>={CUSTOMER_ABSENT:'العميل غير موجود',CUSTOMER_REFUSED:'العميل رفض الاستلام',ADDRESS_UNREACHABLE:'العنوان غير قابل للوصول',CONTACT_FAILED:'تعذر التواصل مع العميل',OTHER:'سبب آخر'}
+const eventReasonLabels:Record<string,string>={'Order created successfully':'تم إنشاء الطلب بنجاح','Order preparation started':'بدأ تجهيز الطلب','Order preparation completed':'اكتمل تجهيز الطلب','Driver assigned to delivery trip':'تم تعيين مندوب التوصيل','Delivery confirmed successfully using OTP':'تم تأكيد التسليم باستخدام رمز التحقق','Maximum OTP attempts exceeded':'تم تجاوز الحد الأقصى لمحاولات رمز التحقق','Returned products received at branch':'تم استلام المنتجات المرتجعة في الفرع','Returned products inspected and order cancelled':'تم فحص المرتجعات وإلغاء الطلب'}
+function eventReasonLabel(value:string){if(value.startsWith('Cash collected:'))return 'تم تحصيل مبلغ الدفع عند الاستلام';if(value.startsWith('OTP re-sent by the driver'))return 'أعاد المندوب إرسال رمز التأكيد';if(value.startsWith('Order picked up in trip'))return 'استلم المندوب الطلب ضمن الرحلة';if(value.startsWith('Good:'))return 'تم تسجيل نتيجة فحص المرتجع';return eventReasonLabels[value]??value}
 function responseStatus(error:unknown){return error&&typeof error==='object'&&'response' in error?(error as {response?:{status?:number}}).response?.status:undefined}
 export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverride?:number;embedded?:boolean}){
  const {id}=useParams()
@@ -148,7 +150,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
    </section>
    <section className={styles.panel}>
     <h2>سجل الأحداث</h2>
-    {order.events.length?<ol className={styles.eventList}>{order.events.map(event=><li className={styles.event} key={event.id}><strong>{event.reason||event.toValue||event.type}</strong><small>{event.actor?.name??'النظام'} · {formatDate(event.createdAt)}</small></li>)}</ol>:<p>لا توجد أحداث مسجلة.</p>}
+    {order.events.length?<ol className={styles.eventList}>{order.events.map(event=><li className={styles.event} key={event.id}><strong>{eventReasonLabel(event.reason||event.toValue||event.type)}</strong><small>{event.actor?.name??'النظام'} · {formatDate(event.createdAt)}</small></li>)}</ol>:<p>لا توجد أحداث مسجلة.</p>}
    </section>
   </>:null}
   <ConfirmDialog open={confirm!==null} onOpenChange={open=>{if(!open)setConfirm(null)}} title={confirm==='prepare'?'بدء تجهيز الطلب؟':'تأكيد جاهزية الطلب؟'} description={confirm==='prepare'?'سيتم نقل الطلب من جديد إلى قيد التجهيز.':'سيتم نقل الطلب إلى جاهز للتوصيل وإنشاء سجل توصيل.'} confirmLabel={confirm==='prepare'?'بدء التجهيز':'تأكيد الجاهزية'} onConfirm={()=>mutation.mutate()}/>
