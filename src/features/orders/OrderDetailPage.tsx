@@ -64,7 +64,7 @@ export function OrderDetailPage({orderIdOverride,embedded=false}:{orderIdOverrid
  const canManage=session?.permissions.includes('MANAGE_ORDERS')??false
  const canPrepare=canManage&&order?.status==='PENDING'
  const canReady=canManage&&order?.status==='PREPARING'
- const canCancel=canManage&&(order?.status==='PENDING'||order?.status==='PREPARING')
+ const canCancel=canManage&&(order?.status==='PENDING'||order?.status==='PREPARING'||order?.status==='READY_FOR_DELIVERY')
  const trip=order?.delivery?.trip
  const delivery=order?.delivery
  const isAssignedDriver=Boolean(session&&session.jobTitle?.name==='DELIVERY_AGENT'&&trip&&trip.driver.id===session.user.id&&session.branches.some(branch=>branch.id===order?.branch.id&&branch.isOnDuty))
