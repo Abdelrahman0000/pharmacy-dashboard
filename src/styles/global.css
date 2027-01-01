@@ -7,3 +7,22 @@ button, a, input, textarea, select, [tabindex]:not([tabindex="-1"]) { outline-of
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button:focus:not(:focus-visible), input:focus:not(:focus-visible) { outline: none; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+
+*,*::before,*::after{box-sizing:border-box}
+html{min-width:320px;max-width:100%;overflow-x:clip}
+body,#root{width:100%;max-width:100%;min-width:320px}
+#root,.shell,.main,.content,main{min-width:0;max-width:100%}
+main :where(section,article,form,fieldset,figure){min-width:0;max-width:100%}
+main :where(input,select,textarea,button){max-width:100%;font:inherit}
+main :where(img,svg,canvas,video){max-width:100%}
+main :where(pre,code){overflow-wrap:anywhere}
+main :where(table){max-width:100%;border-collapse:collapse}
+main :where(div):has(> table){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+[role=dialog]{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+@media(max-width:760px){
+main :where(section,article){scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+main :where(h1,h2,h3){overflow-wrap:anywhere}
+main :where(input,select,textarea){min-width:0}
+main :where(button){touch-action:manipulation}
+}
