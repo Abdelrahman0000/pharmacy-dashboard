@@ -66,4 +66,12 @@
 - Browser screenshots at 390/820/1440, keyboard-only traversal, screen-reader checks, and the production login-page smoke check remain unverified. The connected browser session was unavailable in the previous review attempt.
 - No production login, write request, seed, or manual deployment was performed.
 - P9 should not be described as fully production-verified until the production URL and visual smoke checks are confirmed.
-\n## Current owner-approved work (2027-01-01)\n\n- Backend PR #39: branch weekly schedules and date exceptions API; CI passed.\n- Backend PR #40: company-owner role/permission management, job-title administration, and role-change history APIs; CI passed.\n- Dashboard PR #31: branch schedule editor, date exceptions, and delivery trip history/detail; CI passed. Depends on backend PRs #38 and #39.\n- Dashboard PR #32: owner-only role/permission, job-title, and role-history workspace; latest CI passed. Depends on backend PR #40.\n- Dashboard PR #35: branch-aware stock-out batch availability; CI needs a rerun after a TypeScript narrowing fix.\n- Production deployment and browser visual verification remain outstanding. No production write, seed, or manual deployment was performed.\n
+
+## Current owner-approved work (2027-01-01)
+
+- Backend PR #39: branch weekly schedules and date exceptions API; CI passed.
+- Backend PR #40: company-owner role/permission management, job-title administration, and role-change history APIs; latest CI is rerunning after a safeguard against deactivating assigned job titles.
+- Dashboard PR #31: branch schedule editor, date exceptions, and delivery trip history/detail; CI passed. Depends on backend PRs #38 and #39.
+- Dashboard PR #32: owner-only role/permission, job-title, and role-history workspace; CI is rerunning after a TypeScript cleanup. Depends on backend PR #40.
+- Dashboard PR #35: branch-aware stock-out batch availability; CI passed after a TypeScript narrowing fix.
+- Backend PR #42 adds the real sales-report summary endpoint; Dashboard PR #36 adds a date-filtered reports workspace. Both are awaiting CI and depend on each other.\n- Production deployment and browser visual verification remain outstanding. No production write, seed, or manual deployment was performed.
