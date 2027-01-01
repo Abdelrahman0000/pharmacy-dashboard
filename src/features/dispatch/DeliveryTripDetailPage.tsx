@@ -1,0 +1,25 @@
+import {useParams,Link} from 'react-router-dom'
+import {useQuery} from '@tanstack/react-query'
+import {apiMessage} from '../../app/api'
+import {getDeliveryTrip} from './trips.api'
+import {PageHeader} from '../../ui/PageHeader/PageHeader'
+import {ErrorState} from '../../ui/ErrorState/ErrorState'
+import {EmptyState} from '../../ui/EmptyState/EmptyState'
+import styles from './DispatchPage.module.css'
+const labels:Record<string,string>={PLANNED:'مخططة',IN_PROGRESS:'جارية',RETURNING:'عودة للفرع',COMPLETED:'مكتملة',CANCELLED:'ملغاة'}
+export function DeliveryTripDetailPage(){
+ const {id}=useParams()
+ const tripId=Number(id)
+ const valid=Number.isInteger(tripId)&&tripId>0
+ const trip=useQuery({queryKey:['delivery','trip',tripId],queryFn:()=>getDeliveryTrip(tripId),enabled:valid,retry:false})
+ if(!valid)return <ErrorState title="رقم رحلة غير صالح" description="تحقق من رابط الرحلة."/>
+ if(trip.isError)return <ErrorState title="تعذر تحميل تفاصيل الرحلة" description={apiMessage(trip.error)} onRetry={()=>void trip.refetch()}/>
+ if(trip.isPending)return <p role="status">جارٍ تحميل تفاصيل الرحلة…</p>
+ if(!trip.data)return <EmptyState title="الرحلة غير موجودة" description="تعذر العثور على الرحلة المطلوبة."/>
+ const item=trip.data
+ return <>
+  <PageHeader title={'تفاصيل الرحلة #'+item.id} description={item.branch.name+' · '+labels[item.status]} actions={<Link to="/delivery/trips">العودة لسجل الرحلات</Link>}/>
+  <section className={styles.panel}><div className={styles.sectionHeading}><div><h2>بيانات الرحلة</h2><p>المندوب: {item.driver.name} · {item.driver.phone??'لا يوجد هاتف'}</p></div><span>{item.deliveries.length} طلب</span></div><p>الحالة: {labels[item.status]??item.status}</p><p>تاريخ الإنشاء: {new Date(item.createdAt).toLocaleString('ar-EG')}</p>{item.startedAt?<p>بدأت: {new Date(item.startedAt).toLocaleString('ar-EG')}</p>:null}{item.completedAt?<p>انتهت: {new Date(item.completedAt).toLocaleString('ar-EG')}</p>:null}</section>
+  <section className={styles.panel}><div className={styles.sectionHeading}><div><h2>محطات الرحلة</h2><p>ترتيب الطلبات كما تم إسنادها للمندوب.</p></div></div>{item.deliveries.length?<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>المحطة</th><th>الطلب</th><th>العميل</th><th>الهاتف</th><th>حالة التوصيل</th><th>حالة الطلب</th><th>التفاصيل</th></tr></thead><tbody>{item.deliveries.map(stop=><tr key={stop.id}><td>{stop.stopOrder??'—'}</td><td>{stop.order.orderNumber}</td><td>{stop.order.recipientName}</td><td>{stop.order.recipientPhone}</td><td>{stop.status}</td><td>{stop.order.status}</td><td><Link to={'/orders/'+stop.order.id}>فتح الطلب</Link></td></tr>)}</tbody></table></div>:<EmptyState title="لا توجد محطات" description="لا تحتوي الرحلة على طلبات."/>}</section>
+ </>
+}
