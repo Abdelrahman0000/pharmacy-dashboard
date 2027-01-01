@@ -35,3 +35,7 @@ export const stockBatchesSchema=z.array(batchSchema)
 export type StockRequest=z.infer<typeof stockRequestSchema>
 export type StockProduct=z.infer<typeof productSchema>
 export type StockBatch=z.infer<typeof batchSchema>
+
+const stockLevelSchema=z.object({id:z.number().int(),branchId:z.number().int(),branchName:z.string(),batchId:z.number().int(),batchNumber:z.string(),expiryDate:dateSchema,quantity:z.number().int(),reservedQuantity:z.number().int(),availableQuantity:z.number().int(),productId:z.number().int(),productName:z.string(),lowStock:z.boolean(),expiryStatus:z.string(),daysToExpiry:z.number().int()}).passthrough()
+export const stockLevelListSchema=z.object({data:z.array(stockLevelSchema),pagination:z.object({total:z.number().int(),page:z.number().int(),limit:z.number().int(),totalPages:z.number().int()})}).passthrough()
+export type StockLevel=z.infer<typeof stockLevelSchema>
