@@ -35,7 +35,7 @@
 
 - The stock-requests page uses the live inventory request, product, and batch endpoints. Request-list pagination is normalized from the backend's actual `pagination` field, not `meta`.
 - Stock-in supports an existing batch or a new batch with product, batch number, expiry date, and quantity. Stock-out requires a batch and quantity. Approval and rejection are shown only when the session includes the corresponding permissions; rejection requires a reason.
-- The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
+- The general `GET /batches` response does not include branch-specific on-hand or unreserved quantities. Dashboard PR #34 uses the existing branch-scoped `/inventory/stock-levels` endpoint to filter stock-out and transfer batch choices by positive available quantity. The backend remains authoritative and validates the final requested quantity.
 - Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.
 
 ## P7 — Ledger and notifications
