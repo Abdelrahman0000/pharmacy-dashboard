@@ -47,7 +47,6 @@ See [Local Setup](docs/LOCAL-SETUP.md).
 - Development and CI must never send write requests to the production backend.
 - Production smoke checks are public GET requests only.
 - Backend changes require explicit owner approval and are delivered through separate reviewable pull requests.
-- Do not modify `pharmacy-store`, the paused chat branch, or chat PR #29.
 
 ## Execution documents
 
@@ -62,4 +61,4 @@ The supplied execution playbook remains the project authority. Its PDF binary is
 
 ## Operational workspaces
 
-The dashboard exposes permission-gated workspaces for procurement, sales and returns, branch inventory balances, stock transfers, batch maintenance, global catalog and branch administration, delivery zones and branch delivery rates, branch opening hours, delivery trip history, owner access-control management, operational reports, and staff customer chat. Customer chat is text-only and uses the authenticated REST API for message history and catch-up. File attachments are not part of the current product scope. Dashboard quality CI is limited to dependency installation, token checks, TypeScript typecheck, lint, and production build.
+The dashboard exposes permission-gated workspaces for procurement, sales and returns, branch inventory balances, stock transfers, batch maintenance, global catalog and branch administration, delivery zones and branch delivery rates, branch opening hours, delivery trip history, owner access-control management, and operational reports. Customer chat was removed from the product and is not part of the current scope. Dashboard quality CI is limited to dependency installation, token checks, TypeScript typecheck, lint, and production build.
