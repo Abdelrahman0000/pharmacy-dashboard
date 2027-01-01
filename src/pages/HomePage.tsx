@@ -29,8 +29,8 @@ function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];k
  return data.length?<div className={styles.trendChart}><svg viewBox="0 0 600 170" role="img" aria-label={kind==='sales'?'اتجاه المبيعات اليومي':kind==='orders'?'عدد الطلبات اليومي':'عدد الوحدات المباعة يوميًا'} preserveAspectRatio="none"><line x1="20" y1="150" x2="580" y2="150" className={styles.chartAxis}/><polyline points={points} className={kind==='sales'?styles.salesLine:styles.ordersLine}/>{values.map((value,index)=><circle key={data[index]?.date??index} cx={data.length<=1?300:24+index*(552/(data.length-1))} cy={148-(value/max)*126} r="3.5" className={kind==='sales'?styles.salesPoint:styles.ordersPoint}/>)}</svg><div className={styles.chartLabels}><span>{data[0]?.date??''}</span><span>{data[data.length-1]?.date??''}</span></div></div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
 }
 function BarList({items,label}:{items:{label:string;value:number;display?:string}[];label:string}){
- const max=Math.max(...items.map(item=>item.value),1)
- return items.length?<div className={styles.barList} aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`}><div className={styles.barMeta}><span>{item.label}</span><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong></div><div className={styles.barTrack}><span style={{width:`${Math.max(item.value===0?0:3,(item.value/max)*100)}%`}}/></div></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
+ const max=Math.max(...items.map(item=>Math.abs(item.value)),1)
+ return items.length?<div className={styles.barList} aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`}><div className={styles.barMeta}><span>{item.label}</span><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong></div><div className={styles.barTrack}><span style={{width:`${Math.max(item.value===0?0:3,(Math.abs(item.value)/max)*100)}%`}}/></div></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
 }
 
 export function HomePage(){
