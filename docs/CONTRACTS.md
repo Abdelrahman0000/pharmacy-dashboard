@@ -248,7 +248,8 @@ The following contracts are implemented on open backend pull requests and must n
 
 - `GET /access-control/roles` and `GET /access-control/permissions`: list roles and permissions for the company owner.
 - `PUT /access-control/roles/:id/permissions`: replace a role's permission IDs atomically; the company-owner role is protected.
-- `GET /access-control/job-titles`, `POST /access-control/job-titles`, `PATCH /access-control/job-titles/:id`, and `DELETE /access-control/job-titles/:id`: manage job titles.
+- `GET /access-control/job-titles`, `POST /access-control/job-titles`, `PATCH /access-control/job-titles/:id`, and `DELETE /access-control/job-titles/:id`: owner-only job-title management.
+- `GET /access-control/job-titles/active`: active job-title options for users with staff-management permissions; used by the employee and branch-manager create/edit forms.
 - `GET /access-control/role-history?userId={id}`: latest 200 role-change records with old/new roles and actor.
 
 ### Operational reports — backend PR #43
