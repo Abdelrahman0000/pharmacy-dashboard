@@ -5,6 +5,7 @@ import {apiMessage} from '../../app/api'
 import {useBranch} from '../../app/branch-context'
 import {getBranches} from '../auth/branches.api'
 import {useAuth} from '../auth/useAuth'
+import {getStockLevels} from '../inventory/inventory.api'
 import {Button} from '../../ui/Button/Button'
 import {DataTable,type Column} from '../../ui/DataTable/DataTable'
 import {Dialog} from '../../ui/Dialog/Dialog'
@@ -59,8 +60,18 @@ export function StockRequestsPage(){
  const list=useQuery({queryKey:['stock-requests',{page,branchId:selectedFilter,status:params.get('status')??'',type:params.get('type')??''}],queryFn:()=>getStockRequests({page,limit:10,branchId:selectedFilter,status:params.get('status')||undefined,type:params.get('type')||undefined}),enabled:Boolean(session)&&(branchFilter!=='active'||Boolean(activeBranchId)),retry:false})
  const products=useQuery({queryKey:['stock-request-products'],queryFn:getStockProducts,enabled:createOpen&&requestType==='STOCK_IN',retry:false})
  const batches=useQuery({queryKey:['stock-request-batches'],queryFn:getStockBatches,enabled:createOpen||transferOpen,retry:false})
+ const stockLookupBranchId=transferOpen?transferSourceBranchId:requestBranchId
+ const stockAvailability=useQuery({queryKey:['stock-request-available-batches',stockLookupBranchId],queryFn:async()=>{
+  if(stockLookupBranchId===undefined)throw new Error('اختر الفرع أولًا')
+  const first=await getStockLevels({page:1,limit:100,branchId:stockLookupBranchId})
+  if(first.pagination.totalPages<=1)return first.data
+  const pages=await Promise.all(Array.from({length:first.pagination.totalPages-1},(_,index)=>getStockLevels({page:index+2,limit:100,branchId:stockLookupBranchId})))
+  return [...first.data,...pages.flatMap(page=>page.data)]
+ },enabled:((createOpen&&requestType==='STOCK_OUT')||transferOpen)&&stockLookupBranchId!==undefined,retry:false})
+ const availableBatchIds=useMemo(()=>new Set((stockAvailability.data??[]).filter(item=>item.availableQuantity>0).map(item=>item.batchId)),[stockAvailability.data])
  const productOptions=useMemo(()=>((products.data??[]) as StockProduct[]).filter(product=>product.isActive&&product.name.toLocaleLowerCase('ar').includes(productSearch.trim().toLocaleLowerCase('ar'))),[products.data,productSearch])
- const batchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>requestType==='STOCK_OUT'||(stockInMode==='existing'&&(!productId||batch.productId===Number(productId)))),[batches.data,requestType,stockInMode,productId])
+ const batchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>requestType==='STOCK_OUT'?availableBatchIds.has(batch.id):(stockInMode==='existing'&&(!productId||batch.productId===Number(productId)))),[batches.data,requestType,stockInMode,productId,availableBatchIds])
+ const transferBatchOptions=useMemo(()=>((batches.data??[]) as StockBatch[]).filter(batch=>availableBatchIds.has(batch.id)),[batches.data,availableBatchIds])
  const canCreateIn=session?.permissions.includes('CREATE_STOCK_IN_REQUEST')??false
  const canCreateOut=session?.permissions.includes('CREATE_STOCK_OUT_REQUEST')??false
  const canApprove=session?.permissions.includes('APPROVE_STOCK_REQUESTS')??false
@@ -142,7 +153,7 @@ export function StockRequestsPage(){
    <form className={styles.form} onSubmit={event=>{event.preventDefault();transferMutation.mutate()}}>
     <label className={styles.filterField}><span>من فرع</span><select required value={transferSourceBranchId??''} onChange={event=>setTransferSourceBranchId(Number(event.target.value))}><option value="">اختر الفرع المصدر</option>{branches.map(branch=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>
     <label className={styles.filterField}><span>إلى فرع</span><select required value={transferDestinationBranchId??''} onChange={event=>setTransferDestinationBranchId(Number(event.target.value))}><option value="">اختر الفرع المستلم</option>{branches.filter(branch=>branch.id!==transferSourceBranchId).map(branch=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>
-    <label className={styles.filterField}><span>الدفعة</span><select required value={transferBatchId} onChange={event=>setTransferBatchId(event.target.value)}><option value="">اختر الدفعة</option>{(batches.data??[]).map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>
+    <label className={styles.filterField}><span>الدفعة</span><select required value={transferBatchId} onChange={event=>setTransferBatchId(event.target.value)}><option value="">اختر الدفعة</option>{transferBatchOptions.map(batch=><option key={batch.id} value={batch.id}>{batch.product.name} · {batch.batchNumber} · {formatDate(batch.expiryDate)}</option>)}</select></label>
     <Field id="transfer-quantity" label="الكمية" type="number" min="1" step="1" value={transferQuantity} onChange={(event:ChangeEvent<HTMLInputElement>)=>setTransferQuantity(event.target.value)} required/>
     {transferMutation.isError?<p className={styles.error} role="alert">{apiMessage(transferMutation.error,'تعذر تحويل المخزون.')}</p>:null}
     {batches.isError?<p className={styles.error}>{apiMessage(batches.error,'تعذر تحميل الدفعات.')}</p>:null}
