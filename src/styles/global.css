@@ -29,3 +29,23 @@ main :where(h1,h2,h3){overflow-wrap:anywhere}
 main :where(input,select,textarea){min-width:0}
 main :where(button){touch-action:manipulation}
 }
+
+select{
+appearance:none;
+-webkit-appearance:none;
+min-height:40px;
+padding:8px 12px 8px 38px;
+border:1px solid var(--line);
+border-radius:var(--radius-control);
+background-color:var(--surface);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2365798b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+background-repeat:no-repeat;
+background-position:left 12px center;
+color:var(--ink-900);
+font:inherit;
+line-height:1.4;
+}
+select:focus-visible{border-color:var(--focus)}
+select:disabled{opacity:.65;cursor:not-allowed}
+select option{background:var(--surface);color:var(--ink-900)}
+@media(max-width:760px){select{min-height:42px;font-size:14px}}
