@@ -2,3 +2,4 @@
 .tab { padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; color: var(--ink-700); background: transparent; }
 .tab[data-state="active"] { border-bottom-color: var(--action); color: var(--brand); font-weight: 700; }
 .panel { padding-block: 12px; }
+.list{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}.tab{flex:0 0 auto;white-space:nowrap}
