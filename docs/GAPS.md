@@ -17,7 +17,7 @@
 
 ## P4
 
-- No trip-list or trip-detail read endpoint exists. Dispatch uses the paginated READY_FOR_DELIVERY queue, and driver actions are exposed from each assigned order detail. A consolidated trip checklist/history would require a separately approved backend proposal.
+- A branch-scoped trip-history API is proposed in backend PR #38. Dashboard PR #33 contains the trip-history and per-trip detail pages. Until both are merged and deployed, the production dashboard does not have the consolidated trip checklist/history.
 - Orders assigned to a planned trip may remain visible in the READY_FOR_DELIVERY queue until the driver starts the trip; the dispatch screen explains this API limitation.
 - Driver actions require the signed-in user to be the assigned DELIVERY_AGENT with an active on-duty branch assignment. Other staff see trip status read-only.
 - A trip with failed deliveries cannot be completed until authorized staff complete return inspection.
@@ -35,7 +35,7 @@
 
 - The stock-requests page uses the live inventory request, product, and batch endpoints. Request-list pagination is normalized from the backend's actual `pagination` field, not `meta`.
 - Stock-in supports an existing batch or a new batch with product, batch number, expiry date, and quantity. Stock-out requires a batch and quantity. Approval and rejection are shown only when the session includes the corresponding permissions; rejection requires a reason.
-- The backend's `GET /batches` response does not include branch-specific on-hand or unreserved quantities. The batch picker therefore cannot pre-filter batches by selected branch or guarantee sufficient stock; the backend remains authoritative and rejects invalid stock-out requests. A branch inventory lookup endpoint would be needed to improve this selection UX.
+- The general `GET /batches` response does not include branch-specific on-hand or unreserved quantities. Dashboard PR #33 uses the existing branch-scoped `/inventory/stock-levels` endpoint to filter stock-out and transfer batch choices by positive available quantity and displays the available amount before submission. The backend remains authoritative and validates the final requested quantity.
 - Browser runtime verification, real-user permission checks, and responsive screenshots at 390/820/1440 remain unverified. No production deployment or stock mutation was performed.
 
 ## P7 — Ledger and notifications
@@ -50,8 +50,14 @@
 ## P8 — Home work queues
 
 - Dashboard PR #23 is merged in `main` at `e24be82227c99fb67ddde1bc393229774148f8b8`; its PR CI and the subsequent main CI run #53016701311 both succeeded.
-- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. It includes an explicit "غير متاح بعد" reports section and does not add KPI charts or mock totals.
+- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. The reports placeholder is being replaced by a live sales/returns/orders report in backend PR #43 and dashboard PR #33; it is not available in production until both PRs are merged and deployed.
 - Browser verification and screenshots at 390/820/1440 remain unverified.
+
+
+## Additional operational gaps and active PRs
+
+- Dashboard PR #33 consolidates branch opening hours, date-specific closures, owner access control, delivery trip history, operational reports, and branch-aware stock batch selection. Its backend dependencies are PRs #38, #39, #40, and #41.
+- Backend PRs #38, #39, and #43 and Dashboard PR #33 remain open and subject to review. No PR was merged or deployed as part of this work.
 
 ## P9 — Final readiness
 

@@ -215,7 +215,7 @@ Contract source: `pharmacy-backend` main, commit `2589699f2317fed7a3eeba9f13a447
 
 - Permission: `VIEW_BATCHES`.
 - Returns visible batch records with `id`, `productId`, `batchNumber`, `expiryDate`, and product details.
-- The response does not include branch inventory quantity or unreserved quantity. The dashboard cannot reliably filter the picker by selected-branch availability; the stock request service validates branch/batch/quantity on submission and approval.
+- The response does not include branch inventory quantity or unreserved quantity. For stock-out and transfer selection, the dashboard uses `GET /inventory/stock-levels?branchId={id}&page={n}&limit=100` instead; it filters to positive `availableQuantity` (`quantity - reservedQuantity`) and prevents submitting a quantity above the currently reported amount. The backend remains authoritative and revalidates stock during processing.
 
 
 ## Inventory movements
@@ -230,3 +230,28 @@ Contract source: `pharmacy-backend` main, commit `a7381fa95e42c9854716f1c996d171
 - Non-owner users are restricted to their active assigned branches. COMPANY_OWNER can view all branches. An out-of-scope branch filter returns HTTP 403.
 - Success: `{ data: StockMovement[], pagination: { total, page, limit, totalPages } }`.
 - Each row includes movement id, inventoryId, saleId, createdById, type, quantity, quantityBefore, quantityAfter, createdAt, `createdBy` (`id`, `name`, nullable for historical or unattributed movements), and inventory.branch + inventory.batch + inventory.batch.product.
+
+## Pending backend contracts for dashboard gaps
+
+The following contracts are implemented on open backend pull requests and must not be treated as available on production until merged and deployed.
+
+### Delivery trip history — backend PR #38
+
+- `GET /delivery/trips?branchId={id}`: authenticated delivery manager; returns scoped trips with branch, driver, ordered deliveries, and safe order summaries. OTP hashes are omitted.
+
+### Branch schedules — backend PR #39
+
+- `GET /branches/:id/schedule`: read the selected branch's weekly and date-specific schedule.
+- `PUT /branches/:id/schedule`: atomically replace the schedule with entries containing exactly one of `dayOfWeek` (0–6) or `date` (`YYYY-MM-DD`), `isClosed`, optional opening/closing minute values, and optional note. Access is limited to the company owner or a user assigned to the branch with `MANAGE_BRANCHES`.
+
+### Owner access control — backend PR #43
+
+- `GET /access-control/roles` and `GET /access-control/permissions`: list roles and permissions for the company owner.
+- `PUT /access-control/roles/:id/permissions`: replace a role's permission IDs atomically; the company-owner role is protected.
+- `GET /access-control/job-titles`, `POST /access-control/job-titles`, `PATCH /access-control/job-titles/:id`, and `DELETE /access-control/job-titles/:id`: owner-only job-title management.
+- `GET /access-control/job-titles/active`: active job-title options for users with staff-management permissions; used by the employee and branch-manager create/edit forms.
+- `GET /access-control/role-history?userId={id}`: latest 200 role-change records with old/new roles and actor.
+
+### Operational reports — backend PR #43
+
+- `GET /reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD&branchId={id}`: requires `VIEW_SALES`. Returns sales totals/count/average, returns totals/count, order counts by status, and sales totals by branch. Defaults to the latest 30 calendar days when dates are omitted.
