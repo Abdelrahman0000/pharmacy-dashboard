@@ -30,7 +30,7 @@ function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];k
 }
 function BarList({items,label}:{items:{label:string;value:number;display?:string}[];label:string}){
  const max=Math.max(...items.map(item=>item.value),1)
- return items.length?<div className={styles.barList} aria-label={label}>{items.map(item=><div className={styles.barRow} key={item.label}><div className={styles.barMeta}><span>{item.label}</span><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong></div><div className={styles.barTrack}><span style={{width:`${Math.max(item.value===0?0:3,(item.value/max)*100)}%`}}/></div></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
+ return items.length?<div className={styles.barList} aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`}><div className={styles.barMeta}><span>{item.label}</span><strong>{item.display??item.value.toLocaleString('ar-EG')}</strong></div><div className={styles.barTrack}><span style={{width:`${Math.max(item.value===0?0:3,(item.value/max)*100)}%`}}/></div></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
 }
 
 export function HomePage(){
