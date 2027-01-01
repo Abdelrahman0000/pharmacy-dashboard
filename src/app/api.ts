@@ -10,12 +10,12 @@ api.interceptors.response.use(response=>response,error=>{if(axios.isAxiosError(e
 function isSafeMessage(message:string){const value=message.trim();return value.length>0&&value.length<=200&&!/(?:Cannot\s+(?:GET|POST|PUT|PATCH|DELETE|OPTIONS)|Internal Server Error|\b(?:Prisma|SQLSTATE|Sequelize|TypeError|ReferenceError|SyntaxError|Exception)\b|\bat\s+\w+\s*\(|<\/?(?:html|!doctype)|stack trace)/i.test(value)}
 export function apiMessage(error:unknown,fallback='حدث خطأ غير متوقع'){
  if(!axios.isAxiosError(error))return error instanceof Error&&isSafeMessage(error.message)?error.message:fallback
- const raw=(error.response?.data as {message?:string|string[]}|undefined)?.message
- const message=Array.isArray(raw)?raw.join('، '):raw
- if(typeof message==='string'&&isSafeMessage(message))return message
  const status=error.response?.status
  if(status===404)return 'الخدمة المطلوبة غير متاحة حاليًا. حدّث الصفحة أو تواصل مع مسؤول النظام.'
  if(status!==undefined&&status>=500)return 'حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.'
+ const raw=(error.response?.data as {message?:string|string[]}|undefined)?.message
+ const message=Array.isArray(raw)?raw.join('، '):raw
+ if(typeof message==='string'&&isSafeMessage(message))return message
  if(!error.response)return 'تعذر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.'
  return fallback
 }
