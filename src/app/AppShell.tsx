@@ -1,7 +1,7 @@
 import {useEffect,useState,type ChangeEvent} from 'react'
 import {NavLink,Outlet,useNavigate} from 'react-router-dom'
 import {useQuery} from '@tanstack/react-query'
-import {ChevronDown,LayoutDashboard,LogOut,Package,ShoppingCart,Truck,RotateCcw,BookOpen,Users,Boxes,Warehouse,ClipboardList,Receipt,Settings,MapPinned,MessageCircle,UserRound} from 'lucide-react'
+import {ChartNoAxesCombined,ChevronDown,LayoutDashboard,LogOut,Package,ShoppingCart,Truck,RotateCcw,BookOpen,Users,Boxes,Warehouse,ClipboardList,Receipt,Settings,MapPinned,MessageCircle,UserRound} from 'lucide-react'
 import {useAuth} from '../features/auth/useAuth'
 import {getBranches} from '../features/auth/branches.api'
 import {getOrders} from '../features/orders/orders.api'
