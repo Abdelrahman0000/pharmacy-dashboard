@@ -1,3 +1,4 @@
 .viewport { position: fixed; z-index: 40; inset-block-end: 16px; inset-inline-start: 16px; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); list-style: none; }
 .toast { position: relative; display: grid; gap: 4px; padding: 12px 36px 12px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-overlay); }
 .toast button { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; border: 0; background: transparent; }
+@media(max-width:760px){.viewport{inset-inline:12px;inset-block-end:calc(76px + env(safe-area-inset-bottom));width:auto;max-width:calc(100vw - 24px)}}
