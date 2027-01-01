@@ -35,7 +35,7 @@ function TrendChart({data,kind}:{data:DashboardSummary['charts']['salesTrend'];k
 }
 function BarList({items,label}:{items:{label:string;value:number;display?:string}[];label:string}){
  const max=Math.max(...items.map(item=>Math.abs(item.value)),1)
- const isDateSeries=items.length>1&&items.every(item=>/^\\d{4}-\\d{2}-\\d{2}$/.test(item.label))
+ const isDateSeries=items.length>1&&items.every(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.label))
  return items.length?<div className={styles.barList} role="img" aria-label={label}>{items.map((item,index)=><div className={styles.barRow} key={`${item.label}-${index}`} title={`${item.label}: ${item.display??item.value.toLocaleString('ar-EG')}`}><strong className={styles.barValue}>{item.display??item.value.toLocaleString('ar-EG')}</strong><div className={styles.barTrack}><span style={{height:`${Math.max(item.value===0?0:3,(Math.abs(item.value)/max)*100)}%`}}/></div><span className={styles.barLabel}>{isDateSeries?new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short'}).format(new Date(item.label+'T00:00:00.000Z')):item.label}</span></div>)}</div>:<p className={styles.chartEmpty}>لا توجد بيانات خلال الفترة المحددة.</p>
 }
 
