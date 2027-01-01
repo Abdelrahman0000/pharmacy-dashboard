@@ -50,14 +50,14 @@
 ## P8 — Home work queues
 
 - Dashboard PR #23 is merged in `main` at `e24be82227c99fb67ddde1bc393229774148f8b8`; its PR CI and the subsequent main CI run #53016701311 both succeeded.
-- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. The reports placeholder is being replaced by a live sales/returns/orders report in backend PR #41 and dashboard PR #33; it is not available in production until both PRs are merged and deployed.
+- The home page reads counts from the existing orders, stock-request, and unread-notification APIs; rows navigate to filtered operational lists. The reports placeholder is being replaced by a live sales/returns/orders report in backend PR #43 and dashboard PR #33; it is not available in production until both PRs are merged and deployed.
 - Browser verification and screenshots at 390/820/1440 remain unverified.
 
 
 ## Additional operational gaps and active PRs
 
 - Dashboard PR #33 consolidates branch opening hours, date-specific closures, owner access control, delivery trip history, operational reports, and branch-aware stock batch selection. Its backend dependencies are PRs #38, #39, #40, and #41.
-- Backend PRs #38–#41 and Dashboard PR #33 remain open and subject to review. No PR was merged or deployed as part of this work.
+- Backend PRs #38, #39, and #43 and Dashboard PR #33 remain open and subject to review. No PR was merged or deployed as part of this work.
 
 ## P9 — Final readiness
 
